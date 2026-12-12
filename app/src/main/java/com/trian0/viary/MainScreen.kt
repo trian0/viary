@@ -41,8 +41,8 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
     RequestNotificationPermission()
 
     val showBottomBar = currentRoute !in screensWithoutBottomBar
+    val isIntro = currentRoute == NavigationItem.Splash.route
     Scaffold(
-        // Exposes testTags as resource ids so UiAutomator journeys in :baselineprofile can find them
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         containerColor = Tertiary90.copy(alpha = 0.3f),
         contentWindowInsets = WindowInsets.safeDrawing
@@ -50,7 +50,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(if (isIntro) PaddingValues() else innerPadding)
                 .background(Tertiary90.copy(alpha = 0.3f))
         ) {
             AppNavigation(

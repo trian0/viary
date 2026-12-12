@@ -122,4 +122,10 @@
     <string name="share_dialog_share_button">Partager</string>
     <string name="share_dialog_error">Impossible de partager l\'image</string>
     <!-- Share Dialog -->
+
+    <!-- Intro -->
+    <string name="intro_tag">Carnet de road trip</string>
+    <string name="intro_subtitle">Notez les kilomètres, capturez les moments — chaque road trip, soigneusement archivé.</string>
+    <string name="intro_start">Commencer</string>
+    <!-- Intro -->
 </resources>

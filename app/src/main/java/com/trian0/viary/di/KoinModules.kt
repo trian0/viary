@@ -7,6 +7,7 @@ import com.trian0.viary.data.database.MIGRATION_1_2
 import com.trian0.viary.data.database.ViaryDatabase
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.helpers.DirectionsClient
+import com.trian0.viary.helpers.IntroStore
 import com.trian0.viary.helpers.LocationHelper
 import com.trian0.viary.ui.checkpoint.CheckpointViewModel
 import com.trian0.viary.ui.create.CreateViewModel
@@ -23,13 +24,14 @@ import org.koin.dsl.module
 val appModules = module {
     single { LocationHelper(androidContext()) }
     single { OkHttpClient() }
+    single { IntroStore(androidContext()) }
     single { DirectionsClient(get(), BuildConfig.MAPBOX_ACCESS_TOKEN) }
     viewModelOf(::CreateViewModel)
     viewModelOf(::CheckpointViewModel)
     viewModel { HomeViewModel(get(), get(), Dispatchers.IO) }
     viewModel { HistoricalViewModel(get(), Dispatchers.IO) }
     viewModel { ViaryDetailsViewModel(get(), get(), Dispatchers.IO) }
-    viewModel { MainViewModel(get(), get(), Dispatchers.IO) }
+    viewModel { MainViewModel(get(), get(), get(), Dispatchers.IO) }
 }
 
 val storageModule = module {

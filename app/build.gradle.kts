@@ -119,6 +119,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit5)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    debugImplementation(libs.leakcanary.android)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))

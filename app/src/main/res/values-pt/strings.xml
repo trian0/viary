@@ -122,4 +122,10 @@
     <string name="share_dialog_share_button">Compartilhar</string>
     <string name="share_dialog_error">Não foi possível compartilhar a imagem</string>
     <!-- Share Dialog -->
+
+    <!-- Intro -->
+    <string name="intro_tag">Diário de viagem</string>
+    <string name="intro_subtitle">Registre cada quilômetro, capture cada momento — todas as suas viagens, bem arquivadas.</string>
+    <string name="intro_start">Começar</string>
+    <!-- Intro -->
 </resources>

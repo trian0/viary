@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.trian0.viary.data.models.Country
 import com.trian0.viary.data.repositories.ViaryRepository
+import com.trian0.viary.helpers.IntroStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -18,10 +19,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.util.Currency
+import kotlin.time.Duration.Companion.milliseconds
 
 sealed class SplashNavState {
     data object Loading : SplashNavState()
@@ -31,8 +34,11 @@ sealed class SplashNavState {
 class MainViewModel(
     private val repository: ViaryRepository,
     private val httpClient: OkHttpClient,
+    private val introStore: IntroStore,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
+    private val _showIntro = MutableStateFlow(false)
+    val showIntro: StateFlow<Boolean> = _showIntro.asStateFlow()
     private val _navState = MutableStateFlow<SplashNavState>(SplashNavState.Loading)
     val navState: StateFlow<SplashNavState> = _navState.asStateFlow()
     var hasViaryInProgress by mutableStateOf(false)
@@ -61,9 +67,24 @@ class MainViewModel(
         }
     }
 
+    fun onIntroFinished() {
+        introStore.markIntroSeen()
+        _showIntro.value = false
+    }
+
     private suspend fun checkInitialSetup() {
-        delay(50)
+        _showIntro.value = withContext(ioDispatcher) { shouldShowIntro() }
+        delay(50.milliseconds)
         _navState.value = SplashNavState.NavigateToHome
+    }
+
+    private suspend fun shouldShowIntro(): Boolean {
+        if (introStore.hasSeenIntro()) return false
+        if (repository.getTotalViary() > 0) {
+            introStore.markIntroSeen()
+            return false
+        }
+        return true
     }
 
     private fun fetchCountry() {

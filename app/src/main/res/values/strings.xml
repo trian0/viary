@@ -128,4 +128,10 @@
     <string name="date_format_hh_mm_ss" translatable="false">"HH:mm:ss"</string>
     <string name="date_format_hh_mm" translatable="false">"HH:mm"</string>
     <!-- Date Formats -->
+
+    <!-- Intro -->
+    <string name="intro_tag">Road trip journal</string>
+    <string name="intro_subtitle">Document the miles, capture the moments — every road trip, neatly archived.</string>
+    <string name="intro_start">Get started</string>
+    <!-- Intro -->
 </resources>

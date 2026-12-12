@@ -9,7 +9,6 @@ import androidx.test.uiautomator.Until
 
 private const val TIMEOUT_MS = 10_000L
 
-// Splash stays up ~3s after loading, so the bottom bar showing up is the signal Home is ready
 private const val SPLASH_TIMEOUT_MS = 15_000L
 
 val targetPackage: String =
@@ -17,7 +16,6 @@ val targetPackage: String =
         ?: error("targetAppId not passed as instrumentation runner arg")
 
 fun MacrobenchmarkScope.grantRuntimePermissions() {
-    // Skips the location/notification prompts that would otherwise cover Home
     listOf(
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
@@ -25,12 +23,6 @@ fun MacrobenchmarkScope.grantRuntimePermissions() {
     ).forEach { device.executeShellCommand("pm grant $packageName $it") }
 }
 
-/**
- * Fills the database through SeedBenchmarkDataReceiver (only present in benchmark variants).
- * Call it once from @Before: the broadcast starts the app process, so doing it inside a
- * measured iteration would turn a cold start into a warm one. `-f 32`
- * (FLAG_INCLUDE_STOPPED_PACKAGES) is needed because macrobenchmark force-stops the app.
- */
 fun seedData() {
     val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     val output = device.executeShellCommand(
