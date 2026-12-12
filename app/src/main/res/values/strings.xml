@@ -134,4 +134,10 @@
     <string name="intro_subtitle">Document the miles, capture the moments — every road trip, neatly archived.</string>
     <string name="intro_start">Get started</string>
     <!-- Intro -->
+    <string name="nav_home">Home</string>
+    <string name="nav_plans">Trip plans</string>
+    <string name="nav_create">New trip</string>
+    <string name="nav_checkpoint">Add checkpoint</string>
+    <string name="nav_historical">Travel history</string>
+    <string name="plans_placeholder">Trip plans coming soon</string>
 </resources>

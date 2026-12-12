@@ -128,4 +128,10 @@
     <string name="intro_subtitle">Registra los kilómetros, captura los momentos: cada viaje por carretera, bien archivado.</string>
     <string name="intro_start">Empezar</string>
     <!-- Intro -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_plans">Planes de viaje</string>
+    <string name="nav_create">Nuevo viaje</string>
+    <string name="nav_checkpoint">Agregar checkpoint</string>
+    <string name="nav_historical">Historial de viajes</string>
+    <string name="plans_placeholder">Planes de viaje próximamente</string>
 </resources>

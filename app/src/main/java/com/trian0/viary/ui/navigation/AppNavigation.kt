@@ -14,6 +14,7 @@ import com.trian0.viary.ui.checkpoint.CheckpointScreen
 import com.trian0.viary.ui.create.CreateScreen
 import com.trian0.viary.ui.historical.HistoricalScreen
 import com.trian0.viary.ui.home.HomeScreen
+import com.trian0.viary.ui.plans.PlansScreen
 import com.trian0.viary.ui.splash.CustomSplashScreen
 import com.trian0.viary.ui.viarydetails.ViaryDetailsScreen
 import org.koin.androidx.compose.koinViewModel
@@ -67,6 +68,9 @@ fun AppNavigation(
                     }
                 }
             )
+        }
+        composable(NavigationItem.Plans.route) {
+            PlansScreen()
         }
         composable(NavigationItem.Historical.route) {
             HistoricalScreen(

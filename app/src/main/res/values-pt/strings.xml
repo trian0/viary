@@ -128,4 +128,10 @@
     <string name="intro_subtitle">Registre cada quilômetro, capture cada momento — todas as suas viagens, bem arquivadas.</string>
     <string name="intro_start">Começar</string>
     <!-- Intro -->
+    <string name="nav_home">Início</string>
+    <string name="nav_plans">Planos de viagem</string>
+    <string name="nav_create">Nova viagem</string>
+    <string name="nav_checkpoint">Adicionar checkpoint</string>
+    <string name="nav_historical">Histórico de viagens</string>
+    <string name="plans_placeholder">Planos de viagem em breve</string>
 </resources>

@@ -57,7 +57,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                 viewModel = viewModel,
                 navController = navController,
                 paddingValues = PaddingValues(
-                    bottom = if (showBottomBar) 96.dp else 0.dp
+                    bottom = if (showBottomBar) 100.dp else 0.dp
                 )
             )
 
@@ -65,7 +65,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(start = 24.dp, end = 24.dp, bottom = 16.dp, top = 0.dp)
+                        .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
                 ) {
                     BottomNavigation(
                         navController = navController,

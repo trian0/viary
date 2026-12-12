@@ -128,4 +128,10 @@
     <string name="intro_subtitle">Notez les kilomètres, capturez les moments — chaque road trip, soigneusement archivé.</string>
     <string name="intro_start">Commencer</string>
     <!-- Intro -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_plans">Plans de voyage</string>
+    <string name="nav_create">Nouveau voyage</string>
+    <string name="nav_checkpoint">Ajouter un checkpoint</string>
+    <string name="nav_historical">Historique des voyages</string>
+    <string name="plans_placeholder">Plans de voyage bientôt disponibles</string>
 </resources>
