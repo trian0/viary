@@ -24,6 +24,7 @@ import com.trian0.viary.ui.navigation.AppNavigation
 import com.trian0.viary.ui.navigation.BottomNavigation
 import com.trian0.viary.ui.navigation.NavigationItem
 import com.trian0.viary.ui.theme.Tertiary90
+import com.trian0.viary.ui.theme.Travel
 
 private val screensWithoutBottomBar = setOf(
     NavigationItem.Splash.route,
@@ -42,16 +43,17 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
 
     val showBottomBar = currentRoute !in screensWithoutBottomBar
     val isIntro = currentRoute == NavigationItem.Splash.route
+    val screenBackground = if (currentRoute == NavigationItem.Plans.route) Travel.Background else Tertiary90.copy(alpha = 0.3f)
     Scaffold(
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        containerColor = Tertiary90.copy(alpha = 0.3f),
+        containerColor = screenBackground,
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(if (isIntro) PaddingValues() else innerPadding)
-                .background(Tertiary90.copy(alpha = 0.3f))
+                .background(screenBackground)
         ) {
             AppNavigation(
                 viewModel = viewModel,
