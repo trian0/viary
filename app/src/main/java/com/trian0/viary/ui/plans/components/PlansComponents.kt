@@ -53,6 +53,7 @@ import com.trian0.viary.R
 import com.trian0.viary.ads.AdsConsentManager
 import com.trian0.viary.data.database.entities.PlanEntity
 import com.trian0.viary.ui.plans.daysUntil
+import com.trian0.viary.ui.plandetail.planBaseDays
 import com.trian0.viary.ui.theme.Travel
 import com.trian0.viary.ui.theme.TravelType
 import com.trian0.viary.ui.theme.White
@@ -87,6 +88,7 @@ fun PlanFilterChip(label: String, selected: Boolean, onClick: () -> Unit, modifi
 fun PlanFeaturedCard(
     plan: PlanEntity,
     dateFormat: SimpleDateFormat,
+    plannedDays: Int,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -153,6 +155,7 @@ fun PlanFeaturedCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            PlanProgress(planned = plannedDays, total = planBaseDays(plan), modifier = Modifier.padding(top = 10.dp))
         }
 
         GlassButton(
@@ -161,6 +164,33 @@ fun PlanFeaturedCard(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(12.dp),
+        )
+    }
+}
+
+@Composable
+private fun PlanProgress(planned: Int, total: Int, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(White.copy(alpha = 0.3f)),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(planned / total.toFloat())
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(Travel.Accent),
+            )
+        }
+        Text(
+            text = stringResource(R.string.plans_days_planned, planned, total),
+            style = TravelType.Meta,
+            color = White,
+            maxLines = 1,
         )
     }
 }

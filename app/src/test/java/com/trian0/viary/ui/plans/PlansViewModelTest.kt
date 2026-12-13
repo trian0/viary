@@ -1,6 +1,7 @@
 package com.trian0.viary.ui.plans
 
 import com.trian0.viary.MainDispatcherRule
+import com.trian0.viary.data.database.dao.PlannedDay
 import com.trian0.viary.data.database.entities.PlanEntity
 import com.trian0.viary.data.repositories.PlanRepository
 import io.mockk.every
@@ -21,9 +22,11 @@ class PlansViewModelTest {
 
     private val upcomingFlow = MutableStateFlow<List<PlanEntity>>(emptyList())
     private val draftsFlow = MutableStateFlow<List<PlanEntity>>(emptyList())
+    private val plannedDaysFlow = MutableStateFlow<List<PlannedDay>>(emptyList())
     private val repository = mockk<PlanRepository> {
         every { upcoming(any()) } returns upcomingFlow
         every { drafts } returns draftsFlow
+        every { plannedDays } returns plannedDaysFlow
     }
 
     private fun plan(name: String, start: Date? = Date()) = PlanEntity(
@@ -46,6 +49,17 @@ class PlansViewModelTest {
 
         assertEquals(listOf("Paraty"), viewModel.currentState.upcoming.map { it.name })
         assertEquals(listOf("Rascunho"), viewModel.currentState.drafts.map { it.name })
+    }
+
+    @Test
+    fun `counts planned days only inside the plan period`() {
+        val viewModel = PlansViewModel(repository)
+        val start = Date()
+        val featured = plan("Paraty", start).copy(id = "p1", endDate = start)
+        upcomingFlow.value = listOf(featured)
+        plannedDaysFlow.value = listOf(PlannedDay("p1", 1), PlannedDay("p1", 4), PlannedDay("other", 1))
+
+        assertEquals(mapOf("p1" to 1), viewModel.currentState.plannedDays)
     }
 
     @Test

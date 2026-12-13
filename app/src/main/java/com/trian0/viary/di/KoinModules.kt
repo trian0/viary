@@ -5,6 +5,7 @@ import com.trian0.viary.BuildConfig
 import com.trian0.viary.MainViewModel
 import com.trian0.viary.data.database.MIGRATION_1_2
 import com.trian0.viary.data.database.MIGRATION_2_3
+import com.trian0.viary.data.database.MIGRATION_3_4
 import com.trian0.viary.data.database.ViaryDatabase
 import com.trian0.viary.data.repositories.PlanRepository
 import com.trian0.viary.data.repositories.ViaryRepository
@@ -16,6 +17,9 @@ import com.trian0.viary.ui.create.CreateViewModel
 import com.trian0.viary.ui.historical.HistoricalViewModel
 import com.trian0.viary.ui.home.HomeViewModel
 import com.trian0.viary.ui.newplan.NewPlanViewModel
+import com.trian0.viary.ui.newactivity.NewActivityViewModel
+import com.trian0.viary.ui.plandetail.PlanDetailViewModel
+import com.trian0.viary.ui.planday.PlanDayViewModel
 import com.trian0.viary.ui.plans.PlansViewModel
 import com.trian0.viary.ui.viarydetails.ViaryDetailsViewModel
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +39,9 @@ val appModules = module {
     viewModel { HomeViewModel(get(), get(), Dispatchers.IO) }
     viewModel { HistoricalViewModel(get(), Dispatchers.IO) }
     viewModel { PlansViewModel(get()) }
+    viewModel { (planId: String) -> PlanDetailViewModel(planId, get()) }
+    viewModel { (planId: String, day: Int) -> PlanDayViewModel(planId, day, get()) }
+    viewModel { NewActivityViewModel(get()) }
     viewModel { NewPlanViewModel(get()) }
     viewModel { ViaryDetailsViewModel(get(), get(), Dispatchers.IO) }
     viewModel { MainViewModel(get(), get(), get(), Dispatchers.IO) }
@@ -46,11 +53,12 @@ val storageModule = module {
             context = androidContext(),
             klass = ViaryDatabase::class.java,
             name = "viary.db"
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
     }
     single { get<ViaryDatabase>().viaryDao() }
     single { get<ViaryDatabase>().checkpointDao() }
     single { get<ViaryDatabase>().planDao() }
-    single { PlanRepository(get()) }
+    single { get<ViaryDatabase>().planActivityDao() }
+    single { PlanRepository(get(), get()) }
     single { ViaryRepository(get(), get(), androidContext()) }
 }

@@ -1,8 +1,11 @@
 package com.trian0.viary.ui.plans
 
 import androidx.lifecycle.viewModelScope
+import com.trian0.viary.data.database.dao.PlannedDay
+import com.trian0.viary.data.database.entities.PlanEntity
 import com.trian0.viary.data.repositories.PlanRepository
 import com.trian0.viary.mvi.BaseViewModel
+import com.trian0.viary.ui.plandetail.planBaseDays
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -20,10 +23,10 @@ class PlansViewModel(
     init {
         viewModelScope.launch {
             val upcomingFlow = startOfTodayEveryDay().flatMapLatest { repository.upcoming(it) }
-            combine(upcomingFlow, repository.drafts) { upcoming, drafts ->
-                upcoming to drafts
-            }.collect { (upcoming, drafts) ->
-                setState { copy(upcoming = upcoming, drafts = drafts, isLoading = false) }
+            combine(upcomingFlow, repository.drafts, repository.plannedDays) { upcoming, drafts, planned ->
+                Triple(upcoming, drafts, plannedDaysByPlan(upcoming, planned))
+            }.collect { (upcoming, drafts, plannedDays) ->
+                setState { copy(upcoming = upcoming, drafts = drafts, plannedDays = plannedDays, isLoading = false) }
             }
         }
     }
@@ -36,6 +39,11 @@ class PlansViewModel(
         }
     }
 }
+
+private fun plannedDaysByPlan(plans: List<PlanEntity>, planned: List<PlannedDay>): Map<String, Int> =
+    plans.associate { plan ->
+        plan.id to planned.count { it.planId == plan.id && it.dayNumber <= planBaseDays(plan) }
+    }
 
 private fun startOfTodayEveryDay(): Flow<Date> = flow {
     while (true) {

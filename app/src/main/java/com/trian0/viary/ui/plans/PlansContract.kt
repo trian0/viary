@@ -11,6 +11,7 @@ interface PlansContract {
         val filter: Filter = Filter.UPCOMING,
         val upcoming: List<PlanEntity> = emptyList(),
         val drafts: List<PlanEntity> = emptyList(),
+        val plannedDays: Map<String, Int> = emptyMap(),
         val isLoading: Boolean = true,
     ) : MviInterfaces.UiState
 

@@ -26,6 +26,9 @@ interface PlanDao {
     @Query("SELECT * FROM PlanEntity WHERE startDate IS NULL ORDER BY createdAt DESC")
     fun getDrafts(): Flow<List<PlanEntity>>
 
+    @Query("UPDATE PlanEntity SET manualDays = :days WHERE id = :id")
+    suspend fun setManualDays(id: String, days: Int)
+
     @Query("DELETE FROM PlanEntity WHERE id = :id")
     suspend fun delete(id: String)
 }

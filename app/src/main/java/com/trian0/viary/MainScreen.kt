@@ -29,6 +29,14 @@ import com.trian0.viary.ui.theme.Travel
 private val screensWithoutBottomBar = setOf(
     NavigationItem.Splash.route,
     NavigationItem.ViaryDetails.route,
+    NavigationItem.PlanDetail.route,
+    NavigationItem.PlanDay.route,
+)
+
+private val travelStyledScreens = setOf(
+    NavigationItem.Plans.route,
+    NavigationItem.PlanDetail.route,
+    NavigationItem.PlanDay.route,
 )
 
 @Composable
@@ -43,7 +51,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
 
     val showBottomBar = currentRoute !in screensWithoutBottomBar
     val isIntro = currentRoute == NavigationItem.Splash.route
-    val screenBackground = if (currentRoute == NavigationItem.Plans.route) Travel.Background else Tertiary90.copy(alpha = 0.3f)
+    val screenBackground = if (currentRoute in travelStyledScreens) Travel.Background else Tertiary90.copy(alpha = 0.3f)
     Scaffold(
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         containerColor = screenBackground,

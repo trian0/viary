@@ -158,6 +158,7 @@ fun PlansScreenView(
                 PlanFeaturedCard(
                     plan = plan,
                     dateFormat = dateFormat,
+                    plannedDays = state.plannedDays[plan.id] ?: 0,
                     onOpen = { onPlanClick(plan.id) },
                     modifier = Modifier.padding(top = 18.dp),
                 )

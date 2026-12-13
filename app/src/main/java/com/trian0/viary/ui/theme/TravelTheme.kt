@@ -17,6 +17,9 @@ object Travel {
     val Info = Color(0xFFE3EEF2)
     val AdStrip = Color(0xFFE9EEF0)
     val Accent = Primary
+    val Peach = Color(0xFFFFE9DF)
+    val PeachText = Color(0xFF8A2A06)
+    val Divider = Color(0xFFE1E8EA)
 }
 
 object TravelType {
@@ -41,4 +44,7 @@ object TravelType {
     val Button = style(16.sp, FontWeight.SemiBold)
     val GlassButton = style(15.sp, FontWeight.Medium)
     val Link = style(14.sp, FontWeight.Medium)
+    val DetailTitle = style(20.sp, FontWeight.SemiBold, (-0.01).em)
+    val Stat = style(16.sp, FontWeight.SemiBold)
+    val Badge = style(11.5.sp, FontWeight.SemiBold)
 }

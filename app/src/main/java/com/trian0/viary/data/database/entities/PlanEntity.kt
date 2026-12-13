@@ -1,5 +1,6 @@
 package com.trian0.viary.data.database.entities
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.util.Date
@@ -15,4 +16,5 @@ data class PlanEntity(
     val endDate: Date?,
     val coverImage: String?,
     val createdAt: Date,
+    @ColumnInfo(defaultValue = "1") val manualDays: Int = 1,
 )

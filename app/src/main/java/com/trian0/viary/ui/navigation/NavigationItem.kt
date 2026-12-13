@@ -24,4 +24,10 @@ sealed class NavigationItem(
     object ViaryDetails : NavigationItem("viary_details/{viaryId}", Icons.Outlined.Home) {
         fun route(viaryId: String) = "viary_details/$viaryId"
     }
+    object PlanDay : NavigationItem("plan_day/{planId}/{day}", Icons.Outlined.CalendarMonth) {
+        fun route(planId: String, day: Int) = "plan_day/$planId/$day"
+    }
+    object PlanDetail : NavigationItem("plan_detail/{planId}", Icons.Outlined.CalendarMonth) {
+        fun route(planId: String) = "plan_detail/$planId"
+    }
 }

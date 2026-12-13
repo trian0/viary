@@ -167,7 +167,7 @@ fun NewPlanSheetContent(
         PillTextField(
             state = name,
             placeholder = stringResource(R.string.new_plan_name_hint),
-            isError = state.nameError,
+            isError = state.nameError && name.text.isBlank(),
             modifier = Modifier.testTag("new_plan_name"),
         )
 

@@ -14,6 +14,8 @@ import com.trian0.viary.ui.checkpoint.CheckpointScreen
 import com.trian0.viary.ui.create.CreateScreen
 import com.trian0.viary.ui.historical.HistoricalScreen
 import com.trian0.viary.ui.home.HomeScreen
+import com.trian0.viary.ui.plandetail.PlanDetailScreen
+import com.trian0.viary.ui.planday.PlanDayScreen
 import com.trian0.viary.ui.plans.PlansScreen
 import com.trian0.viary.ui.splash.CustomSplashScreen
 import com.trian0.viary.ui.viarydetails.ViaryDetailsScreen
@@ -70,7 +72,31 @@ fun AppNavigation(
             )
         }
         composable(NavigationItem.Plans.route) {
-            PlansScreen()
+            PlansScreen(
+                onPlanClick = { planId -> navController.navigate(NavigationItem.PlanDetail.route(planId)) }
+            )
+        }
+        composable(
+            route = NavigationItem.PlanDetail.route,
+            arguments = listOf(navArgument("planId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val planId = backStackEntry.arguments?.getString("planId") ?: return@composable
+            PlanDetailScreen(
+                planId = planId,
+                onBack = { navController.popBackStack() },
+                onOpenDay = { day -> navController.navigate(NavigationItem.PlanDay.route(planId, day)) },
+            )
+        }
+        composable(
+            route = NavigationItem.PlanDay.route,
+            arguments = listOf(
+                navArgument("planId") { type = NavType.StringType },
+                navArgument("day") { type = NavType.IntType },
+            )
+        ) { backStackEntry ->
+            val planId = backStackEntry.arguments?.getString("planId") ?: return@composable
+            val day = backStackEntry.arguments?.getInt("day") ?: 1
+            PlanDayScreen(planId = planId, firstDay = day, onBack = { navController.popBackStack() })
         }
         composable(NavigationItem.Historical.route) {
             HistoricalScreen(

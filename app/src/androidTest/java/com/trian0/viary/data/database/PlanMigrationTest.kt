@@ -52,7 +52,7 @@ class PlanMigrationTest {
     @Test
     fun migrate2To3_keepsViariesAndAcceptsPlans() = runBlocking {
         val db = Room.databaseBuilder(context, ViaryDatabase::class.java, DB_NAME)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
 
         assertEquals(listOf("v1"), db.viaryDao().getAll().first().map { it.id })

@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -28,7 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,24 +63,33 @@ fun PillTextField(
     placeholder: String,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    maxLength: Int = FIELD_MAX_LENGTH,
+    prefix: String? = null,
 ) {
     PillContainer(modifier = modifier, isError = isError, horizontalPadding = 20.dp) {
-        BasicTextField(
-            state = state,
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = TravelType.FieldText.copy(color = Travel.Ink),
-            cursorBrush = SolidColor(Travel.Ink),
-            lineLimits = TextFieldLineLimits.SingleLine,
-            inputTransformation = InputTransformation.maxLength(FIELD_MAX_LENGTH),
-            decorator = { innerTextField ->
-                Box(contentAlignment = Alignment.CenterStart) {
-                    if (state.text.isEmpty()) {
-                        Text(text = placeholder, style = TravelType.FieldText, color = Travel.Muted.copy(alpha = 0.7f))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            prefix?.let {
+                Text(it, style = TravelType.FieldText.copy(fontWeight = FontWeight.SemiBold), color = Travel.Ink)
+            }
+            BasicTextField(
+                state = state,
+                modifier = Modifier.weight(1f),
+                keyboardOptions = keyboardOptions,
+                textStyle = TravelType.FieldText.copy(color = Travel.Ink),
+                cursorBrush = SolidColor(Travel.Ink),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                inputTransformation = InputTransformation.maxLength(maxLength),
+                decorator = { innerTextField ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (state.text.isEmpty()) {
+                            Text(text = placeholder, style = TravelType.FieldText, color = Travel.Muted.copy(alpha = 0.7f))
+                        }
+                        innerTextField()
                     }
-                    innerTextField()
-                }
-            },
-        )
+                },
+            )
+        }
     }
 }
 
@@ -83,6 +100,7 @@ fun PillDateField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
+    icon: ImageVector = Icons.Outlined.CalendarMonth,
 ) {
     PillContainer(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
@@ -90,7 +108,7 @@ fun PillDateField(
         horizontalPadding = 18.dp,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = Travel.Muted, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = Travel.Muted, modifier = Modifier.size(18.dp))
             Text(
                 text = value ?: placeholder,
                 style = TravelType.FieldText,
@@ -168,5 +186,28 @@ fun TravelPrimaryButton(
         ) {
             Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = White, modifier = Modifier.size(20.dp))
         }
+    }
+}
+
+@Composable
+fun DashedActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val color = Color(0xFFB9C6CA)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(54.dp)
+            .clip(CircleShape)
+            .background(White)
+            .clickable(role = Role.Button, onClick = onClick)
+            .drawBehind {
+                drawRoundRect(
+                    color = color,
+                    cornerRadius = CornerRadius(size.height / 2),
+                    style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))),
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = TravelType.FieldText, color = Travel.Ink)
     }
 }
