@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -69,6 +67,8 @@ import com.trian0.viary.data.models.Viary
 import com.trian0.viary.ui.theme.MapDestinationColor
 import com.trian0.viary.ui.theme.MapOriginColor
 import com.trian0.viary.ui.theme.Primary50
+import com.trian0.viary.ui.theme.Travel
+import com.trian0.viary.ui.theme.TravelType
 
 private const val MAP_STYLE = Style.MAPBOX_STREETS
 private const val SINGLE_POINT_ZOOM = 13.0
@@ -103,13 +103,13 @@ fun ViaryMap(
         ViaryMapContent(viary, checkpoints, route, modifier, topInset, bottomInset)
     } else {
         Box(
-            modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+            modifier = modifier.background(Travel.Info),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(R.string.viary_details_screen_map_unavailable),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TravelType.Subtitle,
+                color = Travel.Muted
             )
         }
     }

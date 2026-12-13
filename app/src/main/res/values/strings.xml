@@ -38,7 +38,6 @@
     <string name="dialog_error_init_home_screen_subtitle">Error loading information.</string>
     <string name="home_screen_cta_subtitle">Ready to hit the road again?</string>
     <string name="home_screen_cta_button">Start New Viary</string>
-    <string name="home_screen_ad_label">AD</string>
     <string name="home_greeting">Hello, traveler</string>
     <string name="home_welcome">Welcome to Viary</string>
     <string name="home_last_trip_section">Your last trip</string>

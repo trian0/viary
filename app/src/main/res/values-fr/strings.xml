@@ -34,7 +34,6 @@
     <string name="dialog_error_init_home_screen_subtitle">Erreur lors du chargement des informations.</string>
     <string name="home_screen_cta_subtitle">Prêt à reprendre la route ?</string>
     <string name="home_screen_cta_button">Démarrer une Viary</string>
-    <string name="home_screen_ad_label">PUBLICITÉ</string>
     <string name="home_greeting">Bonjour, voyageur</string>
     <string name="home_welcome">Bienvenue sur Viary</string>
     <string name="home_last_trip_section">Votre dernier voyage</string>

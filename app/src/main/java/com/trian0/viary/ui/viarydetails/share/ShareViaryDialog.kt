@@ -9,27 +9,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -51,22 +45,28 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.trian0.viary.R
+import com.trian0.viary.ui.plans.components.TravelPrimaryButton
+import com.trian0.viary.ui.theme.Travel
+import com.trian0.viary.ui.theme.TravelType
+import com.trian0.viary.ui.theme.White
+import com.trian0.viary.ui.viarydetails.DetailsRoundButton
 import com.trian0.viary.data.models.Checkpoint
 import com.trian0.viary.data.models.GeoPoint
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.data.utils.launchShareChooser
 import com.trian0.viary.data.utils.writeShareImage
-import com.trian0.viary.ui.theme.Primary50
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -128,9 +128,17 @@ fun ShareViaryDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        val view = LocalView.current
+        SideEffect {
+            val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = true
+                isAppearanceLightNavigationBars = true
+            }
+        }
+        Surface(modifier = Modifier.fillMaxSize(), color = Travel.Background) {
             Box(modifier = Modifier.fillMaxSize()) {
                 ExportCard(
                     layer = exportLayer,
@@ -142,21 +150,21 @@ fun ShareViaryDialog(
                     map = map,
                     cover = cover,
                 )
-                Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
+                Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        IconButton(onClick = onDismiss) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.viary_details_screen_back_button)
-                            )
-                        }
+                        DetailsRoundButton(
+                            icon = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.viary_details_screen_back_button),
+                            onClick = onDismiss,
+                        )
                         Text(
                             text = chooserTitle,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold
+                            style = TravelType.SheetTitle,
+                            color = Travel.Ink,
                         )
                     }
 
@@ -185,50 +193,29 @@ fun ShareViaryDialog(
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
+                        color = White,
                         shadowElevation = 8.dp
                     ) {
-                        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                        Column(modifier = Modifier.navigationBarsPadding().padding(horizontal = 22.dp, vertical = 20.dp)) {
                             Text(
                                 text = stringResource(R.string.share_dialog_include),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Primary50
+                                style = TravelType.FieldLabel,
+                                color = Travel.Muted
                             )
                             OptionRow(stringResource(R.string.share_option_expenses), showExpenses) { showExpenses = it }
                             OptionRow(stringResource(R.string.share_option_cover), showCover) { showCover = it }
                             OptionRow(stringResource(R.string.share_option_place_names), showPlaceNames) {
                                 showPlaceNames = it
                             }
-                            Button(
+                            TravelPrimaryButton(
+                                label = stringResource(R.string.share_dialog_share_button),
                                 onClick = ::share,
                                 enabled = !mapLoading && !sharing,
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Primary50,
-                                    contentColor = Color.White
-                                ),
-                                modifier = Modifier
-                                    .padding(top = 12.dp)
-                                    .fillMaxWidth()
-                                    .heightIn(min = 52.dp)
-                            ) {
-                                if (mapLoading || sharing) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(20.dp),
-                                        strokeWidth = 2.dp,
-                                        color = Color.White
-                                    )
-                                } else {
-                                    Icon(imageVector = Icons.Default.Share, contentDescription = null)
-                                }
-                                Text(
-                                    modifier = Modifier.padding(start = 8.dp),
-                                    text = stringResource(R.string.share_dialog_share_button),
-                                    fontWeight = FontWeight.ExtraBold
-                                )
-                            }
+                                isLoading = mapLoading || sharing,
+                                icon = Icons.Rounded.Share,
+                                modifier = Modifier.padding(top = 16.dp),
+                            )
                         }
                     }
                 }
@@ -247,11 +234,18 @@ private fun OptionRow(label: String, checked: Boolean, onCheckedChange: (Boolean
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        Text(text = label, style = TravelType.FieldText, color = Travel.Ink)
         Switch(
             checked = checked,
             onCheckedChange = null,
-            colors = SwitchDefaults.colors(checkedTrackColor = Primary50, checkedThumbColor = Color.White)
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = Travel.Accent,
+                checkedThumbColor = White,
+                checkedBorderColor = Travel.Accent,
+                uncheckedTrackColor = Travel.Field,
+                uncheckedThumbColor = White,
+                uncheckedBorderColor = Travel.Outline,
+            )
         )
     }
 }
