@@ -36,6 +36,10 @@
     <string name="home_screen_last_trip_title">LAST TRIP</string>
     <string name="home_screen_see_history_button">See History</string>
     <string name="home_screen_ad_label">AD</string>
+    <string name="home_greeting">Hello, traveler</string>
+    <string name="home_welcome">Welcome to Viary</string>
+    <string name="home_last_trip_section">Your last trip</string>
+    <string name="home_see_all">See all</string>
     <!-- Home Screen -->
 
     <!-- Viary Details Screen -->

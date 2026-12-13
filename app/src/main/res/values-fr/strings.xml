@@ -34,6 +34,10 @@
     <string name="home_screen_last_trip_title">DERNIER VOYAGE</string>
     <string name="home_screen_see_history_button">Voir l\'historique</string>
     <string name="home_screen_ad_label">PUBLICITÉ</string>
+    <string name="home_greeting">Bonjour, voyageur</string>
+    <string name="home_welcome">Bienvenue sur Viary</string>
+    <string name="home_last_trip_section">Votre dernier voyage</string>
+    <string name="home_see_all">Tout voir</string>
     <!-- Home Screen -->
 
     <!-- Viary Details Screen -->

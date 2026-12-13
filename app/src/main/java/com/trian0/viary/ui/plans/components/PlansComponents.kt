@@ -200,7 +200,7 @@ private fun PlanProgress(planned: Int, total: Int, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun GlassButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun GlassButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
