@@ -1,6 +1,7 @@
 package com.trian0.viary.ui.plans.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,12 +35,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import coil.compose.AsyncImage
@@ -58,10 +61,6 @@ import com.trian0.viary.ui.theme.Travel
 import com.trian0.viary.ui.theme.TravelType
 import com.trian0.viary.ui.theme.White
 import java.text.SimpleDateFormat
-
-private val CoverSky = Brush.verticalGradient(
-    listOf(Color(0xFF5E9FBE), Color(0xFFB9D7DE), Color(0xFFF5C9A5))
-)
 
 @Composable
 fun PlanFilterChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -102,14 +101,19 @@ fun PlanFeaturedCard(
             .clickable(onClick = onOpen)
             .testTag("plan_featured"),
     ) {
-        PlanCover(plan.coverImage, Modifier.fillMaxSize())
+        PlanCover(
+            image = plan.coverImage,
+            placeholder = { PlanFeaturedPlaceholder(it) },
+            modifier = Modifier.fillMaxSize(),
+        )
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.3f to Color.Transparent,
-                        1f to Travel.Ink.copy(alpha = 0.85f),
+                        0.25f to Color.Transparent,
+                        0.6f to Travel.Ink.copy(alpha = 0.55f),
+                        1f to Travel.Ink.copy(alpha = 0.9f),
                     )
                 )
         )
@@ -243,6 +247,7 @@ fun PlanRow(
     ) {
         PlanCover(
             image = plan.coverImage,
+            placeholder = { PlanCalendarThumb(it) },
             modifier = Modifier
                 .size(60.dp)
                 .clip(RoundedCornerShape(20.dp)),
@@ -306,12 +311,37 @@ fun PlansAdStrip(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PlanCover(image: String?, modifier: Modifier = Modifier) {
+fun PlanCalendarThumb(modifier: Modifier = Modifier, iconSize: Dp = 38.dp) {
+    Box(modifier = modifier.background(Travel.Info), contentAlignment = Alignment.Center) {
+        Image(
+            painter = painterResource(R.drawable.ic_plan_calendar),
+            contentDescription = null,
+            modifier = Modifier.size(iconSize),
+        )
+    }
+}
+
+@Composable
+private fun PlanCover(
+    image: String?,
+    placeholder: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     if (image != null) {
         AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
     } else {
-        Box(modifier = modifier.background(CoverSky))
+        placeholder(modifier)
     }
+}
+
+@Composable
+private fun PlanFeaturedPlaceholder(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.ic_card_plan),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier,
+    )
 }
 
 private fun routeText(plan: PlanEntity): String? =

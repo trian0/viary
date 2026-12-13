@@ -55,7 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trian0.viary.R
-import com.trian0.viary.ui.plans.components.PlanCover
+import com.trian0.viary.ui.plans.components.PlanCalendarThumb
 import com.trian0.viary.ui.theme.Travel
 import com.trian0.viary.ui.theme.TravelType
 import org.koin.androidx.compose.koinViewModel
@@ -341,7 +341,10 @@ private fun DayCard(day: PlanDay, dateFormat: SimpleDateFormat, expanded: Boolea
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PlanCover(image = null, modifier = Modifier.size(width = 66.dp, height = 56.dp).clip(RoundedCornerShape(16.dp)))
+            PlanCalendarThumb(
+                modifier = Modifier.size(width = 66.dp, height = 56.dp).clip(RoundedCornerShape(16.dp)),
+                iconSize = 40.dp,
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(kicker, style = TravelType.Meta, color = Travel.Muted)
                 Text(
