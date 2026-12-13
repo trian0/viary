@@ -23,8 +23,14 @@
     <string name="home_screen_distance_value" translatable="false">%.1f</string>
     <string name="home_screen_distance_unit" translatable="false">km</string>
     <string name="home_screen_checkpoints">Checkpoints</string>
-    <string name="home_screen_stops_number">%.1s Stops</string>
-    <string name="home_screen_photos_number">%.1s Photos</string>
+    <plurals name="home_screen_stops">
+        <item quantity="one">%d Stop</item>
+        <item quantity="other">%d Stops</item>
+    </plurals>
+    <plurals name="home_screen_photos">
+        <item quantity="one">%d Photo</item>
+        <item quantity="other">%d Photos</item>
+    </plurals>
     <string name="home_screen_distance_label">DISTANCE</string>
     <string name="home_screen_see_viary_button">See Viary</string>
 

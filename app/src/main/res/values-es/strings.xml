@@ -19,8 +19,14 @@
     <string name="home_screen_add_checkpoint_button">Agregar Checkpoint</string>
     <string name="home_screen_end_viary_button">Finalizar Viaje</string>
     <string name="home_screen_checkpoints">Checkpoint</string>
-    <string name="home_screen_stops_number">%.1s Paradas</string>
-    <string name="home_screen_photos_number">%.1s Fotos</string>
+    <plurals name="home_screen_stops">
+        <item quantity="one">%d Parada</item>
+        <item quantity="other">%d Paradas</item>
+    </plurals>
+    <plurals name="home_screen_photos">
+        <item quantity="one">%d Foto</item>
+        <item quantity="other">%d Fotos</item>
+    </plurals>
     <string name="home_screen_distance_label">DISTANCIA</string>
     <string name="home_screen_see_viary_button">Ver Viary</string>
 

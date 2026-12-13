@@ -18,3 +18,4 @@
 - `CreateViewModel` lê o `planId` do `SavedStateHandle` (argumento de navegação), então não precisa de parâmetro do Koin; a rota `create` continua sem argumento e o ViewModel não preenche nada.
 
 - Antes de reescrever ou mudar o visual de um componente exportado (ex.: `HomeScreenSkeleton`), busque os usos com grep. O Histórico usava o skeleton da Home e passou a mostrar o layout da Home ao carregar. Componente de uma tela que outra tela reaproveita deve ser duplicado ou parametrizado antes de mudar.
+- Depois de `adb shell pm clear com.trian0.viary` o `SeedBenchmarkDataReceiver` responde `result=0` e não semeia nada (o receiver só funciona após reinstalar). A sequência que funciona: `installNonMinifiedRelease`, conceder as permissões e só então o broadcast do seed (`result=-1` = ok). No Git Bash use `MSYS_NO_PATHCONV=1` nos caminhos `/sdcard`, senão o adb recebe `C:/Program Files/Git/sdcard`.
