@@ -27,6 +27,12 @@ fun AppNavigation(
     navController: NavHostController,
     paddingValues: PaddingValues
 ) {
+    fun leaveCreate(createRoute: String) {
+        navController.navigate(NavigationItem.Home.route) {
+            popUpTo(createRoute) { inclusive = true }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = NavigationItem.Splash.route,
@@ -64,11 +70,16 @@ fun AppNavigation(
         composable(NavigationItem.Create.route) {
             CreateScreen(
                 mainViewModel = viewModel,
-                onNavigateBack = {
-                    navController.navigate(NavigationItem.Home.route) {
-                        popUpTo(NavigationItem.Create.route) { inclusive = true }
-                    }
-                }
+                onNavigateBack = { leaveCreate(NavigationItem.Create.route) }
+            )
+        }
+        composable(
+            route = NavigationItem.CreateFromPlan.route,
+            arguments = listOf(navArgument("planId") { type = NavType.StringType })
+        ) {
+            CreateScreen(
+                mainViewModel = viewModel,
+                onNavigateBack = { leaveCreate(NavigationItem.CreateFromPlan.route) }
             )
         }
         composable(NavigationItem.Plans.route) {
@@ -85,6 +96,8 @@ fun AppNavigation(
                 planId = planId,
                 onBack = { navController.popBackStack() },
                 onOpenDay = { day -> navController.navigate(NavigationItem.PlanDay.route(planId, day)) },
+                canStartViary = !viewModel.hasViaryInProgress,
+                onStartViary = { navController.navigate(NavigationItem.CreateFromPlan.route(planId)) },
             )
         }
         composable(

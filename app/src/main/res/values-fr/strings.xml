@@ -184,6 +184,7 @@
     <string name="plan_detail_budget_empty">Aucun coût ajouté.</string>
     <string name="plan_detail_not_found">Plan introuvable.</string>
     <string name="plan_detail_back">Retour</string>
+    <string name="plan_detail_start_viary">Démarrer ce Viary</string>
     <string name="activity_category_sightseeing">Visite</string>
     <string name="activity_category_food">Repas</string>
     <string name="activity_category_drive">Route</string>

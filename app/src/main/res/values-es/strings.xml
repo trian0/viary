@@ -184,6 +184,7 @@
     <string name="plan_detail_budget_empty">Aún no hay costos.</string>
     <string name="plan_detail_not_found">Plan no encontrado.</string>
     <string name="plan_detail_back">Volver</string>
+    <string name="plan_detail_start_viary">Empezar este Viary</string>
     <string name="activity_category_sightseeing">Paseo</string>
     <string name="activity_category_food">Comida</string>
     <string name="activity_category_drive">Ruta</string>

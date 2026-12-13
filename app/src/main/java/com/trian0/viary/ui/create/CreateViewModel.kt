@@ -5,18 +5,22 @@ import androidx.lifecycle.SavedStateHandle
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import androidx.lifecycle.viewModelScope
 import com.trian0.viary.data.models.Viary
+import com.trian0.viary.data.repositories.PlanRepository
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.helpers.LocationHelper
 import com.trian0.viary.mvi.BaseViewModel
 import java.io.File
 import java.util.Date
+import kotlin.math.roundToLong
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class CreateViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repository: ViaryRepository,
     private val locationHelper: LocationHelper,
+    private val planRepository: PlanRepository,
 ) : BaseViewModel<CreateContract.CreateIntent, CreateContract.CreateUiState, CreateContract.CreateEffect>() {
 
     companion object {
@@ -25,6 +29,7 @@ class CreateViewModel(
         private const val KEY_DEPARTURE = "departureLocation"
         private const val KEY_BUDGET = "currentBudget"
         private const val KEY_COVER_PATH = "coverImagePath"
+        private const val KEY_PLAN_ID = "planId"
     }
 
     private var imageCopyJob: Job? = null
@@ -41,15 +46,35 @@ class CreateViewModel(
 
         currentCoverFilePath = restoredCoverPath
 
-        if (restoredName.isNotEmpty() || restoredDeparture.isNotEmpty()
+        val hasRestoredInput = restoredName.isNotEmpty() || restoredDeparture.isNotEmpty()
             || restoredBudget.isNotEmpty() || restoredCoverPath != null
-        ) {
+
+        if (hasRestoredInput) {
             setState {
                 copy(
                     viaryName = restoredName,
                     departureLocation = restoredDeparture,
                     currentBudget = restoredBudget,
                     coverImagePath = restoredCoverPath,
+                )
+            }
+        }
+
+        val planId: String? = savedStateHandle[KEY_PLAN_ID]
+        if (planId != null && !hasRestoredInput) {
+            prefillFromPlan(planId)
+        }
+    }
+
+    private fun prefillFromPlan(planId: String) {
+        viewModelScope.launch {
+            val plan = planRepository.plan(planId).first() ?: return@launch
+            val estimatedCents = (planRepository.costByCategory(planId).first().sumOf { it.total } * 100).roundToLong()
+            setEffect {
+                CreateContract.CreateEffect.Prefill(
+                    name = plan.name,
+                    origin = plan.origin,
+                    budgetDigits = if (estimatedCents > 0) estimatedCents.toString() else "",
                 )
             }
         }

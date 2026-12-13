@@ -190,6 +190,7 @@
     <string name="plan_detail_budget_empty">No costs added yet.</string>
     <string name="plan_detail_not_found">Plan not found.</string>
     <string name="plan_detail_back">Back</string>
+    <string name="plan_detail_start_viary">Start this Viary</string>
     <string name="activity_category_sightseeing">Sightseeing</string>
     <string name="activity_category_food">Food</string>
     <string name="activity_category_drive">Drive</string>

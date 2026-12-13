@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AcUnit
@@ -137,6 +138,13 @@ fun CreateScreen(
 
                 is CreateContract.CreateEffect.ShowError -> {
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                }
+
+                is CreateContract.CreateEffect.Prefill -> {
+                    // the plan loads asynchronously, so never overwrite what the user already typed
+                    if (viaryNameState.text.isEmpty()) viaryNameState.setTextAndPlaceCursorAtEnd(effect.name)
+                    if (locateState.text.isEmpty()) locateState.setTextAndPlaceCursorAtEnd(effect.origin)
+                    if (budgetState.text.isEmpty()) budgetState.setTextAndPlaceCursorAtEnd(effect.budgetDigits)
                 }
             }
         }

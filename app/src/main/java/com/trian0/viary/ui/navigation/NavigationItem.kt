@@ -19,6 +19,9 @@ sealed class NavigationItem(
     object Home : NavigationItem("home", Icons.Outlined.Home, R.string.nav_home)
     object Plans : NavigationItem("plans", Icons.Outlined.CalendarMonth, R.string.nav_plans)
     object Create : NavigationItem("create", Icons.Rounded.Add, R.string.nav_create)
+    object CreateFromPlan : NavigationItem("create_from_plan/{planId}", Icons.Rounded.Add) {
+        fun route(planId: String) = "create_from_plan/$planId"
+    }
     object Historical : NavigationItem("historical", Icons.Outlined.History, R.string.nav_historical)
     object Checkpoint : NavigationItem("checkpoint", Icons.Rounded.Add, R.string.nav_checkpoint)
     object ViaryDetails : NavigationItem("viary_details/{viaryId}", Icons.Outlined.Home) {

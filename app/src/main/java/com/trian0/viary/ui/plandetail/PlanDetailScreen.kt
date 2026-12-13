@@ -38,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.ui.text.style.TextDecoration
 import com.trian0.viary.ui.plans.components.DashedActionButton
+import com.trian0.viary.ui.plans.components.TravelPrimaryButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.trian0.viary.data.database.entities.PlanStayEntity
 import com.trian0.viary.ui.newstay.NewStaySheet
@@ -52,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trian0.viary.R
@@ -68,6 +70,8 @@ fun PlanDetailScreen(
     planId: String,
     onBack: () -> Unit,
     onOpenDay: (Int) -> Unit,
+    canStartViary: Boolean,
+    onStartViary: () -> Unit,
     viewModel: PlanDetailViewModel = koinViewModel(key = planId) { parametersOf(planId) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,6 +90,8 @@ fun PlanDetailScreen(
         onTabSelected = { viewModel.onIntent(PlanDetailContract.PlanDetailIntent.SelectTab(it)) },
         onDayToggled = { viewModel.onIntent(PlanDetailContract.PlanDetailIntent.ToggleDay(it)) },
         onOpenDay = onOpenDay,
+        showStartViary = canStartViary,
+        onStartViary = onStartViary,
         onAddDay = { viewModel.onIntent(PlanDetailContract.PlanDetailIntent.AddDay) },
         onDeletePlan = { viewModel.onIntent(PlanDetailContract.PlanDetailIntent.DeletePlan) },
         onDeleteStay = { viewModel.onIntent(PlanDetailContract.PlanDetailIntent.DeleteStay(it)) },
@@ -99,6 +105,8 @@ fun PlanDetailView(
     onTabSelected: (PlanDetailContract.Tab) -> Unit = {},
     onDayToggled: (Int) -> Unit = {},
     onOpenDay: (Int) -> Unit = {},
+    showStartViary: Boolean = false,
+    onStartViary: () -> Unit = {},
     onAddDay: () -> Unit = {},
     onDeletePlan: () -> Unit = {},
     onDeleteStay: (String) -> Unit = {},
@@ -108,110 +116,124 @@ fun PlanDetailView(
     val money = remember(locale) { MoneyFormatter(locale) }
     val plan = state.plan
     var confirmingDelete by remember { mutableStateOf(false) }
+    val startButtonVisible = showStartViary && plan != null
+    val listBottomPadding = if (startButtonVisible) 112.dp else 24.dp
 
-    Column(modifier = Modifier.fillMaxSize().background(Travel.Background)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .shadow(4.dp, CircleShape, ambientColor = Travel.Ink.copy(alpha = 0.07f), spotColor = Travel.Ink.copy(alpha = 0.07f))
-                    .clip(CircleShape)
-                    .background(Travel.Surface)
-                    .clickable(onClick = onBack)
-                    .testTag("plan_detail_back"),
-                contentAlignment = Alignment.Center,
+    Box(modifier = Modifier.fillMaxSize().background(Travel.Background)) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.plan_detail_back),
-                    tint = Travel.Ink,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (plan != null) {
-                    Text(
-                        plan.name,
-                        style = TravelType.DetailTitle,
-                        color = Travel.Ink,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                    )
-                    datesText(plan.startDate, plan.endDate, dateFormat)?.let {
-                        Text(it, style = TravelType.Meta, color = Travel.Muted, modifier = Modifier.padding(top = 2.dp))
-                    }
-                }
-            }
-            if (plan != null) {
                 Box(
                     modifier = Modifier
                         .size(46.dp)
                         .shadow(4.dp, CircleShape, ambientColor = Travel.Ink.copy(alpha = 0.07f), spotColor = Travel.Ink.copy(alpha = 0.07f))
                         .clip(CircleShape)
                         .background(Travel.Surface)
-                        .clickable { confirmingDelete = true }
-                        .testTag("plan_detail_delete"),
+                        .clickable(onClick = onBack)
+                        .testTag("plan_detail_back"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Outlined.DeleteOutline,
-                        contentDescription = stringResource(R.string.plan_detail_delete),
+                        Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.plan_detail_back),
                         tint = Travel.Ink,
                         modifier = Modifier.size(20.dp),
                     )
                 }
-            } else {
-                Spacer(Modifier.size(46.dp))
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .padding(top = 14.dp)
-                .fillMaxSize()
-                .clip(RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
-                .background(Travel.Surface)
-                .padding(start = 22.dp, end = 22.dp, top = 12.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .width(40.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(Travel.Handle),
-            )
-            when {
-                plan == null && !state.isLoading -> Text(
-                    stringResource(R.string.plan_detail_not_found),
-                    style = TravelType.Subtitle,
-                    color = Travel.Muted,
-                    modifier = Modifier.padding(top = 24.dp),
-                )
-                plan != null -> {
-                    Row(modifier = Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PlanDetailContract.Tab.entries.forEach { tab ->
-                            DetailTab(
-                                label = stringResource(tab.labelRes()),
-                                selected = state.tab == tab,
-                                onClick = { onTabSelected(tab) },
-                            )
+                Column(
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (plan != null) {
+                        Text(
+                            plan.name,
+                            style = TravelType.DetailTitle,
+                            color = Travel.Ink,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                        )
+                        datesText(plan.startDate, plan.endDate, dateFormat)?.let {
+                            Text(it, style = TravelType.Meta, color = Travel.Muted, modifier = Modifier.padding(top = 2.dp))
                         }
                     }
-                    when (state.tab) {
-                        PlanDetailContract.Tab.ITINERARY -> ItineraryTab(state, dateFormat, money, onDayToggled, onOpenDay, onAddDay)
-                        PlanDetailContract.Tab.STAY -> StayTab(state, onDeleteStay)
-                        PlanDetailContract.Tab.BUDGET -> BudgetTab(state, money)
+                }
+                if (plan != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .shadow(4.dp, CircleShape, ambientColor = Travel.Ink.copy(alpha = 0.07f), spotColor = Travel.Ink.copy(alpha = 0.07f))
+                            .clip(CircleShape)
+                            .background(Travel.Surface)
+                            .clickable { confirmingDelete = true }
+                            .testTag("plan_detail_delete"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Outlined.DeleteOutline,
+                            contentDescription = stringResource(R.string.plan_detail_delete),
+                            tint = Travel.Ink,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                } else {
+                    Spacer(Modifier.size(46.dp))
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .padding(top = 14.dp)
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
+                    .background(Travel.Surface)
+                    .padding(start = 22.dp, end = 22.dp, top = 12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .width(40.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(Travel.Handle),
+                )
+                when {
+                    plan == null && !state.isLoading -> Text(
+                        stringResource(R.string.plan_detail_not_found),
+                        style = TravelType.Subtitle,
+                        color = Travel.Muted,
+                        modifier = Modifier.padding(top = 24.dp),
+                    )
+                    plan != null -> {
+                        Row(modifier = Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PlanDetailContract.Tab.entries.forEach { tab ->
+                                DetailTab(
+                                    label = stringResource(tab.labelRes()),
+                                    selected = state.tab == tab,
+                                    onClick = { onTabSelected(tab) },
+                                )
+                            }
+                        }
+                        when (state.tab) {
+                            PlanDetailContract.Tab.ITINERARY -> ItineraryTab(state, dateFormat, money, listBottomPadding, onDayToggled, onOpenDay, onAddDay)
+                            PlanDetailContract.Tab.STAY -> StayTab(state, listBottomPadding, onDeleteStay)
+                            PlanDetailContract.Tab.BUDGET -> BudgetTab(state, money, listBottomPadding)
+                        }
                     }
                 }
             }
+        }
+        if (startButtonVisible) {
+            TravelPrimaryButton(
+                label = stringResource(R.string.plan_detail_start_viary),
+                onClick = onStartViary,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = 22.dp, end = 22.dp, bottom = 24.dp)
+                    .testTag("plan_detail_start_viary"),
+            )
         }
     }
 
@@ -260,6 +282,7 @@ private fun ItineraryTab(
     state: PlanDetailContract.PlanDetailUiState,
     dateFormat: SimpleDateFormat,
     money: MoneyFormatter,
+    bottomPadding: Dp,
     onDayToggled: (Int) -> Unit,
     onOpenDay: (Int) -> Unit,
     onAddDay: () -> Unit,
@@ -269,7 +292,7 @@ private fun ItineraryTab(
 
     LazyColumn(
         modifier = Modifier.testTag("plan_detail_days"),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
@@ -410,7 +433,7 @@ private fun DayBadge(text: String) {
 }
 
 @Composable
-private fun StayTab(state: PlanDetailContract.PlanDetailUiState, onDeleteStay: (String) -> Unit) {
+private fun StayTab(state: PlanDetailContract.PlanDetailUiState, bottomPadding: Dp, onDeleteStay: (String) -> Unit) {
     var showNewStay by rememberSaveable { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<PlanStayEntity?>(null) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -418,7 +441,7 @@ private fun StayTab(state: PlanDetailContract.PlanDetailUiState, onDeleteStay: (
 
     LazyColumn(
         modifier = Modifier.testTag("plan_detail_stays"),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { Text(stringResource(R.string.plan_detail_stay_title), style = TravelType.DetailTitle, color = Travel.Ink) }
@@ -514,12 +537,12 @@ private fun StayInfo(label: String, value: String?, modifier: Modifier = Modifie
 }
 
 @Composable
-private fun BudgetTab(state: PlanDetailContract.PlanDetailUiState, money: MoneyFormatter) {
+private fun BudgetTab(state: PlanDetailContract.PlanDetailUiState, money: MoneyFormatter, bottomPadding: Dp) {
     val costs = state.costs.sortedBy { it.category.ordinal }
 
     LazyColumn(
         modifier = Modifier.testTag("plan_detail_budget"),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = bottomPadding),
     ) {
         item {
             Text(stringResource(R.string.plan_detail_budget_title), style = TravelType.SectionTitle, color = Travel.Ink)
