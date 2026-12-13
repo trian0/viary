@@ -1,6 +1,9 @@
 package com.trian0.viary.ui.plandetail
 
 import androidx.lifecycle.viewModelScope
+import com.trian0.viary.data.database.dao.CategoryCost
+import com.trian0.viary.data.database.entities.PlanEntity
+import com.trian0.viary.data.database.entities.PlanStayEntity
 import com.trian0.viary.data.repositories.PlanRepository
 import com.trian0.viary.mvi.BaseViewModel
 import kotlinx.coroutines.flow.combine
@@ -19,11 +22,14 @@ class PlanDetailViewModel(
                 repository.plan(planId),
                 repository.activities(planId),
                 repository.costByCategory(planId),
-            ) { plan, activities, costs ->
-                Triple(plan, plan?.let { buildPlanDays(it, activities) }.orEmpty(), costs)
-            }.collect { (plan, days, costs) ->
-                if (plan == null && deleted) return@collect
-                setState { copy(plan = plan, days = days, costs = costs, isLoading = false) }
+                repository.stays(planId),
+            ) { plan, activities, costs, stays ->
+                Snapshot(plan, plan?.let { buildPlanDays(it, activities) }.orEmpty(), costs, stays)
+            }.collect { snapshot ->
+                if (snapshot.plan == null && deleted) return@collect
+                setState {
+                    copy(plan = snapshot.plan, days = snapshot.days, costs = snapshot.costs, stays = snapshot.stays, isLoading = false)
+                }
             }
         }
     }
@@ -38,6 +44,8 @@ class PlanDetailViewModel(
             }
             PlanDetailContract.PlanDetailIntent.AddDay -> addDay()
             PlanDetailContract.PlanDetailIntent.DeletePlan -> deletePlan()
+            is PlanDetailContract.PlanDetailIntent.DeleteStay ->
+                viewModelScope.launch { repository.deleteStay(intent.id) }
         }
     }
 
@@ -55,4 +63,11 @@ class PlanDetailViewModel(
             setEffect { PlanDetailContract.PlanDetailEffect.Deleted }
         }
     }
+
+    private class Snapshot(
+        val plan: PlanEntity?,
+        val days: List<PlanDay>,
+        val costs: List<CategoryCost>,
+        val stays: List<PlanStayEntity>,
+    )
 }

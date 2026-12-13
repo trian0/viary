@@ -38,6 +38,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.ui.text.style.TextDecoration
 import com.trian0.viary.ui.plans.components.DashedActionButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.trian0.viary.data.database.entities.PlanStayEntity
+import com.trian0.viary.ui.newstay.NewStaySheet
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,6 +88,7 @@ fun PlanDetailScreen(
         onOpenDay = onOpenDay,
         onAddDay = { viewModel.onIntent(PlanDetailContract.PlanDetailIntent.AddDay) },
         onDeletePlan = { viewModel.onIntent(PlanDetailContract.PlanDetailIntent.DeletePlan) },
+        onDeleteStay = { viewModel.onIntent(PlanDetailContract.PlanDetailIntent.DeleteStay(it)) },
     )
 }
 
@@ -97,6 +101,7 @@ fun PlanDetailView(
     onOpenDay: (Int) -> Unit = {},
     onAddDay: () -> Unit = {},
     onDeletePlan: () -> Unit = {},
+    onDeleteStay: (String) -> Unit = {},
 ) {
     val locale = LocalLocale.current.platformLocale
     val dateFormat = remember(locale) { SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale) }
@@ -202,6 +207,7 @@ fun PlanDetailView(
                     }
                     when (state.tab) {
                         PlanDetailContract.Tab.ITINERARY -> ItineraryTab(state, dateFormat, money, onDayToggled, onOpenDay, onAddDay)
+                        PlanDetailContract.Tab.STAY -> StayTab(state, onDeleteStay)
                         PlanDetailContract.Tab.BUDGET -> BudgetTab(state, money)
                     }
                 }
@@ -401,6 +407,99 @@ private fun DayBadge(text: String) {
 }
 
 @Composable
+private fun StayTab(state: PlanDetailContract.PlanDetailUiState, onDeleteStay: (String) -> Unit) {
+    val plan = state.plan ?: return
+    var showNewStay by rememberSaveable { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<PlanStayEntity?>(null) }
+
+    LazyColumn(
+        modifier = Modifier.testTag("plan_detail_stays"),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item { Text(stringResource(R.string.plan_detail_stay_title), style = TravelType.DetailTitle, color = Travel.Ink) }
+        if (state.stays.isEmpty()) {
+            item {
+                Text(stringResource(R.string.plan_detail_stay_empty), style = TravelType.Subtitle, color = Travel.Muted)
+            }
+        }
+        items(state.stays, key = { it.id }) { stay ->
+            StayCard(stay, onDelete = { pendingDelete = stay })
+        }
+        item {
+            DashedActionButton(
+                label = stringResource(R.string.plan_detail_add_stay),
+                onClick = { showNewStay = true },
+                modifier = Modifier.testTag("plan_detail_add_stay"),
+            )
+        }
+    }
+
+    val planId = state.plan?.id
+    if (showNewStay && planId != null) NewStaySheet(planId = planId, onDismiss = { showNewStay = false })
+
+    pendingDelete?.let { stay ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            containerColor = Travel.Surface,
+            title = { Text(stringResource(R.string.plan_stay_delete_title), style = TravelType.SectionTitle, color = Travel.Ink) },
+            text = { Text(stringResource(R.string.plan_stay_delete_message, stay.name), style = TravelType.Subtitle, color = Travel.Muted) },
+            confirmButton = {
+                TextButton(onClick = { onDeleteStay(stay.id); pendingDelete = null }) {
+                    Text(stringResource(R.string.plan_action_delete), color = Travel.PeachText)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text(stringResource(R.string.plan_action_cancel), color = Travel.Muted)
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun StayCard(stay: PlanStayEntity, onDelete: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(Travel.Field)
+            .padding(16.dp)
+            .testTag("plan_stay"),
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stay.name, style = TravelType.Button, color = Travel.Ink)
+                stay.address?.let {
+                    Text(it, style = TravelType.Subtitle, color = Travel.Muted, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+            Box(
+                modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onDelete).testTag("plan_stay_delete"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.plan_action_delete), tint = Travel.Muted, modifier = Modifier.size(20.dp))
+            }
+        }
+        if (stay.checkInMinutes != null || stay.confirmation != null) {
+            Row(modifier = Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StayInfo(stringResource(R.string.plan_detail_stay_checkin), stay.checkInMinutes?.let(::formatTime), Modifier.weight(1f))
+                StayInfo(stringResource(R.string.plan_detail_stay_confirmation), stay.confirmation, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StayInfo(label: String, value: String?, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(label, style = TravelType.Meta, color = Travel.Muted)
+        Text(value ?: stringResource(R.string.plan_detail_stay_empty_value), style = TravelType.FieldText, color = Travel.Ink)
+    }
+}
+
+@Composable
 private fun BudgetTab(state: PlanDetailContract.PlanDetailUiState, money: MoneyFormatter) {
     val costs = state.costs.sortedBy { it.category.ordinal }
 
@@ -461,6 +560,7 @@ private fun datesText(start: Date?, end: Date?, format: SimpleDateFormat): Strin
 
 private fun PlanDetailContract.Tab.labelRes() = when (this) {
     PlanDetailContract.Tab.ITINERARY -> R.string.plan_detail_tab_itinerary
+    PlanDetailContract.Tab.STAY -> R.string.plan_detail_tab_stay
     PlanDetailContract.Tab.BUDGET -> R.string.plan_detail_tab_budget
 }
 

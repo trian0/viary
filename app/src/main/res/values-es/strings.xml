@@ -220,4 +220,21 @@
     <string name="new_activity_notes">Notas</string>
     <string name="new_activity_notes_hint">Código de reserva, enlaces, recordatorios…</string>
     <string name="new_activity_add">Añadir al Día %1$d</string>
+    <string name="plan_detail_tab_stay">Alojamiento</string>
+    <string name="plan_detail_stay_title">Dónde dormirás</string>
+    <string name="plan_detail_stay_empty">Aún no hay alojamientos.</string>
+    <string name="plan_detail_add_stay">+ Añadir alojamiento</string>
+    <string name="plan_detail_stay_checkin">Check-in</string>
+    <string name="plan_detail_stay_confirmation">Confirmación</string>
+    <string name="plan_stay_delete_title">¿Eliminar alojamiento?</string>
+    <string name="plan_stay_delete_message">“%1$s” se quitará de este plan.</string>
+    <string name="new_stay_title">Nuevo alojamiento</string>
+    <string name="new_stay_name">Nombre</string>
+    <string name="new_stay_name_hint">Nombre del hotel o posada</string>
+    <string name="new_stay_address">Dirección</string>
+    <string name="new_stay_address_hint">Calle, barrio, ciudad</string>
+    <string name="new_stay_confirmation_hint">Opcional</string>
+    <string name="new_stay_save">Añadir alojamiento</string>
+    <string name="new_stay_save_error">No se pudo guardar el alojamiento. Inténtalo de nuevo.</string>
+    <string name="plan_detail_stay_empty_value">—</string>
 </resources>

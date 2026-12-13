@@ -226,4 +226,21 @@
     <string name="new_activity_notes">Notes</string>
     <string name="new_activity_notes_hint">Booking code, links, reminders…</string>
     <string name="new_activity_add">Add to Day %1$d</string>
+    <string name="plan_detail_tab_stay">Stay</string>
+    <string name="plan_detail_stay_title">Where you\'ll sleep</string>
+    <string name="plan_detail_stay_empty">No stays added yet.</string>
+    <string name="plan_detail_add_stay">+ Add a stay</string>
+    <string name="plan_detail_stay_checkin">Check-in</string>
+    <string name="plan_detail_stay_confirmation">Confirmation</string>
+    <string name="plan_stay_delete_title">Delete stay?</string>
+    <string name="plan_stay_delete_message">“%1$s” will be removed from this plan.</string>
+    <string name="new_stay_title">New stay</string>
+    <string name="new_stay_name">Name</string>
+    <string name="new_stay_name_hint">Guesthouse or hotel name</string>
+    <string name="new_stay_address">Address</string>
+    <string name="new_stay_address_hint">Street, neighborhood, city</string>
+    <string name="new_stay_confirmation_hint">Optional</string>
+    <string name="new_stay_save">Add stay</string>
+    <string name="new_stay_save_error">Couldn\'t save the stay. Try again.</string>
+    <string name="plan_detail_stay_empty_value">—</string>
 </resources>

@@ -5,6 +5,7 @@ import com.trian0.viary.MainDispatcherRule
 import com.trian0.viary.data.database.dao.CategoryCost
 import com.trian0.viary.data.database.entities.PlanActivityEntity
 import com.trian0.viary.data.database.entities.PlanEntity
+import com.trian0.viary.data.database.entities.PlanStayEntity
 import com.trian0.viary.data.models.PlanActivityCategory
 import com.trian0.viary.data.repositories.PlanRepository
 import io.mockk.coVerify
@@ -27,10 +28,12 @@ class PlanDetailViewModelTest {
     private val planFlow = MutableStateFlow<PlanEntity?>(null)
     private val activitiesFlow = MutableStateFlow<List<PlanActivityEntity>>(emptyList())
     private val costsFlow = MutableStateFlow<List<CategoryCost>>(emptyList())
+    private val staysFlow = MutableStateFlow<List<PlanStayEntity>>(emptyList())
     private val repository = mockk<PlanRepository>(relaxed = true) {
         every { plan("p") } returns planFlow
         every { activities("p") } returns activitiesFlow
         every { costByCategory("p") } returns costsFlow
+        every { stays("p") } returns staysFlow
     }
 
     private fun plan() = PlanEntity(
@@ -107,5 +110,18 @@ class PlanDetailViewModelTest {
             assertEquals(PlanDetailContract.PlanDetailEffect.Deleted, awaitItem())
         }
         coVerify { repository.delete("p") }
+    }
+
+    @Test
+    fun `exposes stays and deletes one through the repository`() {
+        val viewModel = PlanDetailViewModel("p", repository)
+        planFlow.value = plan()
+        staysFlow.value = listOf(PlanStayEntity(id = "s1", planId = "p", name = "Pousada", address = null, checkInMinutes = null, confirmation = null))
+
+        assertEquals(listOf("s1"), viewModel.currentState.stays.map { it.id })
+
+        viewModel.onIntent(PlanDetailContract.PlanDetailIntent.DeleteStay("s1"))
+
+        coVerify { repository.deleteStay("s1") }
     }
 }

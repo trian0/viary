@@ -47,7 +47,7 @@ class PlanActivityMigrationTest {
     @Test
     fun migrate3To4_keepsPlansAndStoresActivities() = runBlocking {
         val db = Room.databaseBuilder(context, ViaryDatabase::class.java, DB_NAME)
-            .addMigrations(MIGRATION_3_4)
+            .addMigrations(MIGRATION_3_4, MIGRATION_4_5)
             .build()
 
         val plan = db.planDao().getById("p1").first()
