@@ -98,19 +98,21 @@
     <!-- Create Screen -->
 
     <!-- Checkpoint Screen -->
-    <string name="checkpoint_screen_image_picker_title">Nouveau Checkpoint</string>
-    <string name="checkpoint_screen_checkpoint_name_label">NOM DU LIEU</string>
     <string name="checkpoint_screen_checkpoint_name_placeholder">Où êtes-vous maintenant ?</string>
-    <string name="checkpoint_screen_checkpoint_current_time_label">HEURE ACTUELLE</string>
-    <string name="checkpoint_screen_checkpoint_expenses_label">DÉPENSE ACCUMULÉE</string>
-    <string name="checkpoint_screen_checkpoint_stop_expenses_label">DÉPENSE À CETTE ÉTAPE</string>
-    <string name="checkpoint_screen_checkpoint_initial_budget_label">Budget Initial</string>
-    <string name="checkpoint_screen_checkpoint_remaining_balance_label">Solde Restant</string>
     <string name="checkpoint_screen_checkpoint_save_checkpoint_button">Enregistrer le Checkpoint</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_title">Checkpoint Créé</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_message">Votre étape a été créée avec succès, profitez du reste du voyage</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_button">Allons-y !</string>
     <string name="checkpoint_screen_checkpoint_error_dialog_message">Erreur lors de la création du checkpoint !</string>
+    <string name="checkpoint_gps_live">GPS en direct</string>
+    <string name="checkpoint_title">Checkpoint</string>
+    <string name="checkpoint_back">Retour</string>
+    <string name="checkpoint_place_label">Nom du lieu</string>
+    <string name="checkpoint_accumulated_label">Dépenses cumulées</string>
+    <string name="checkpoint_remaining_label">Solde restant</string>
+    <string name="checkpoint_spending_label">Dépenses à cette étape · budget %1$s</string>
+    <string name="checkpoint_moment_label">Moment capturé</string>
+    <string name="checkpoint_add_photo">Ajouter une photo</string>
     <!-- Checkpoint Screen -->
 
     <!-- Share Card -->

@@ -178,6 +178,7 @@ fun TravelPrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     isLoading: Boolean = false,
+    icon: ImageVector = Icons.AutoMirrored.Rounded.ArrowForward,
 ) {
     val shape = CircleShape
     Row(
@@ -203,7 +204,7 @@ fun TravelPrimaryButton(
             if (isLoading) {
                 CircularProgressIndicator(color = White, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
             } else {
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = White, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, tint = White, modifier = Modifier.size(20.dp))
             }
         }
     }

@@ -5,12 +5,12 @@ import androidx.lifecycle.SavedStateHandle
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import androidx.lifecycle.viewModelScope
 import com.trian0.viary.data.models.Checkpoint
+import com.trian0.viary.data.models.GeoPoint
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.data.repositories.toViary
 import com.trian0.viary.helpers.LocationHelper
 import com.trian0.viary.mvi.BaseViewModel
-import java.io.File
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -24,28 +24,28 @@ class CheckpointViewModel(
         private const val TAG = "CheckpointViewModel"
         private const val KEY_CHECKPOINT_NAME = "checkpointName"
         private const val KEY_CHECKPOINT_BUDGET = "checkpointBudget"
-        private const val KEY_COVER_PATH = "coverImagePath"
+        private const val LOCATION_INTERVAL_MS = 3_000L
     }
-
-    private var imageCopyJob: Job? = null
-    private var currentCoverFilePath: String? = null
-    private var savedSuccessfully = false
 
     init {
         val restoredName: String = savedStateHandle[KEY_CHECKPOINT_NAME] ?: ""
         val restoredBudget: String = savedStateHandle[KEY_CHECKPOINT_BUDGET] ?: ""
-        val restoredCoverPath: String? = savedStateHandle[KEY_COVER_PATH]
 
-        currentCoverFilePath = restoredCoverPath
-
-        if (restoredName.isNotEmpty() || restoredBudget.isNotEmpty() || restoredCoverPath != null) {
+        if (restoredName.isNotEmpty() || restoredBudget.isNotEmpty()) {
             setState {
                 copy(
                     checkpointName = restoredName,
                     checkpointBudget = restoredBudget,
-                    checkpointCoverPath = restoredCoverPath,
                 )
             }
+        }
+
+        viewModelScope.launch {
+            locationHelper.locationUpdates(LOCATION_INTERVAL_MS)
+                .catch { Log.d(TAG, "Sem localizacao ao vivo", it) }
+                .collect { location ->
+                    setState { copy(currentLocation = GeoPoint(location.latitude, location.longitude)) }
+                }
         }
 
         viewModelScope.launch {
@@ -79,22 +79,6 @@ class CheckpointViewModel(
         Log.d(TAG, "handleIntent: $intent")
 
         when (intent) {
-            is CheckpointContract.CheckpointIntent.OnCoverImageSelected -> {
-                intent.uri?.let { uri ->
-                    imageCopyJob?.cancel()
-                    imageCopyJob = viewModelScope.launch {
-                        val path = repository.copyImageToStorage(uri)
-                        if (path != null) {
-                            currentCoverFilePath = path
-                            savedStateHandle[KEY_COVER_PATH] = path
-                            setState { copy(checkpointCoverPath = path) }
-                        } else {
-                            setEffect { CheckpointContract.CheckpointEffect.ShowError("Failed to save cover image") }
-                        }
-                    }
-                }
-            }
-
             is CheckpointContract.CheckpointIntent.OnCheckpointNameChanged -> {
                 savedStateHandle[KEY_CHECKPOINT_NAME] = intent.name
                 setState {
@@ -176,12 +160,10 @@ class CheckpointViewModel(
                     longitude = location?.longitude ?: 0.0,
                 )
 
-                repository.saveCheckpointWithPath(checkpoint, state.checkpointCoverPath, state.capturedImages)
+                repository.saveCheckpoint(checkpoint, state.capturedImages)
 
-                savedSuccessfully = true
                 savedStateHandle.remove<String>(KEY_CHECKPOINT_NAME)
                 savedStateHandle.remove<String>(KEY_CHECKPOINT_BUDGET)
-                savedStateHandle.remove<String>(KEY_COVER_PATH)
 
                 setState {
                     copy(
@@ -206,13 +188,6 @@ class CheckpointViewModel(
                     )
                 }
             }
-        }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        if (!savedSuccessfully) {
-            currentCoverFilePath?.let { File(it).delete() }
         }
     }
 

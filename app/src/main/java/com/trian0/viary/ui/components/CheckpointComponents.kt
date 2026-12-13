@@ -38,7 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -51,6 +56,7 @@ import com.trian0.viary.data.models.Checkpoint
 import com.trian0.viary.ui.theme.Primary10
 import com.trian0.viary.ui.theme.Primary30
 import com.trian0.viary.ui.theme.Secondary90
+import com.trian0.viary.ui.plans.components.FieldLabel
 import com.trian0.viary.ui.theme.Travel
 import com.trian0.viary.ui.theme.TravelType
 import java.text.DateFormat
@@ -68,62 +74,66 @@ fun CapturedMomentsRow(
         uri?.let { onAddImage(it) }
     }
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = "CAPTURED MOMENT",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = Primary10
-        )
+    val dashColor = Color(0xFFB9C6CA)
 
-        LazyRow(
-            modifier = Modifier.padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        FieldLabel(text = stringResource(R.string.checkpoint_moment_label))
+
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             item(key = "add", contentType = "add") {
                 Box(
                     modifier = Modifier
-                        .size(106.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Secondary90)
-                        .clickable { launcher.launch("image/*") },
+                        .size(70.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(Color.White)
+                        .clickable(role = Role.Button) { launcher.launch("image/*") }
+                        .drawBehind {
+                            drawRoundRect(
+                                color = dashColor,
+                                cornerRadius = CornerRadius(22.dp.toPx()),
+                                style = Stroke(
+                                    width = 1.5.dp.toPx(),
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
+                                ),
+                            )
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.AddAPhoto,
-                        contentDescription = null,
-                        tint = Primary30,
-                        modifier = Modifier.size(24.dp)
+                        contentDescription = stringResource(R.string.checkpoint_add_photo),
+                        tint = Travel.Ink,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
 
             items(images, key = { it.toString() }, contentType = { "photo" }) { uri ->
-                Box(modifier = Modifier.size(106.dp)) {
+                Box(modifier = Modifier.size(70.dp)) {
                     AsyncImage(
                         model = uri,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(106.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .size(70.dp)
+                            .clip(RoundedCornerShape(22.dp))
                     )
 
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(4.dp)
-                            .size(18.dp)
+                            .padding(5.dp)
+                            .size(20.dp)
                             .clip(CircleShape)
                             .background(Color.Black.copy(alpha = 0.6f))
-                            .clickable { onRemoveImage(uri) },
+                            .clickable(role = Role.Button) { onRemoveImage(uri) },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = null,
                             tint = Color.White,
-                            modifier = Modifier.size(10.dp)
+                            modifier = Modifier.size(11.dp)
                         )
                     }
                 }

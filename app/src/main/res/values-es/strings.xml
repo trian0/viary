@@ -98,19 +98,21 @@
     <!-- Create Screen -->
 
     <!-- Checkpoint Screen -->
-    <string name="checkpoint_screen_image_picker_title">Nuevo Checkpoint</string>
-    <string name="checkpoint_screen_checkpoint_name_label">NOMBRE DEL LUGAR</string>
     <string name="checkpoint_screen_checkpoint_name_placeholder">¿Dónde estás ahora?</string>
-    <string name="checkpoint_screen_checkpoint_current_time_label">HORA ACTUAL</string>
-    <string name="checkpoint_screen_checkpoint_expenses_label">GASTO ACUMULADO</string>
-    <string name="checkpoint_screen_checkpoint_stop_expenses_label">GASTO EN ESTA PARADA</string>
-    <string name="checkpoint_screen_checkpoint_initial_budget_label">Presupuesto Inicial</string>
-    <string name="checkpoint_screen_checkpoint_remaining_balance_label">Saldo Restante</string>
     <string name="checkpoint_screen_checkpoint_save_checkpoint_button">Guardar Checkpoint</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_title">Checkpoint Creado</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_message">Tu parada fue creada con éxito, disfruta el resto del viaje</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_button">¡Vamos!</string>
     <string name="checkpoint_screen_checkpoint_error_dialog_message">¡Error al crear el checkpoint!</string>
+    <string name="checkpoint_gps_live">GPS en vivo</string>
+    <string name="checkpoint_title">Checkpoint</string>
+    <string name="checkpoint_back">Volver</string>
+    <string name="checkpoint_place_label">Nombre del lugar</string>
+    <string name="checkpoint_accumulated_label">Gasto acumulado</string>
+    <string name="checkpoint_remaining_label">Saldo restante</string>
+    <string name="checkpoint_spending_label">Gasto en esta parada · presupuesto %1$s</string>
+    <string name="checkpoint_moment_label">Momento capturado</string>
+    <string name="checkpoint_add_photo">Añadir foto</string>
     <!-- Checkpoint Screen -->
 
     <!-- Share Card -->

@@ -1,34 +1,36 @@
 package com.trian0.viary.ui.checkpoint
 
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.AccessTime
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardColors
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,9 +40,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,30 +54,29 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trian0.viary.MainViewModel
 import com.trian0.viary.R
+import com.trian0.viary.data.models.GeoPoint
 import com.trian0.viary.data.utils.CurrencyOutputTransformation
 import com.trian0.viary.ui.components.CapturedMomentsRow
-import com.trian0.viary.ui.components.ElevatedOutlinedTextField
 import com.trian0.viary.ui.components.ErrorDialog
-import com.trian0.viary.ui.components.ImagePicker
 import com.trian0.viary.ui.components.ShimmerEffect
 import com.trian0.viary.ui.components.SuccessDialog
-import com.trian0.viary.ui.components.ViaryButton
+import com.trian0.viary.ui.plans.components.FieldLabel
+import com.trian0.viary.ui.plans.components.PillTextField
+import com.trian0.viary.ui.plans.components.TravelPrimaryButton
 import com.trian0.viary.ui.theme.BudgetExceeded
-import com.trian0.viary.ui.theme.BudgetPositive
-import com.trian0.viary.ui.theme.Neutral10
-import com.trian0.viary.ui.theme.Primary10
-import com.trian0.viary.ui.theme.Primary20
-import com.trian0.viary.ui.theme.Primary30
-import com.trian0.viary.ui.theme.Secondary30
-import com.trian0.viary.ui.theme.Secondary80
-import com.trian0.viary.ui.theme.Secondary90
-import com.trian0.viary.ui.theme.Tertiary10
+import com.trian0.viary.ui.theme.Travel
+import com.trian0.viary.ui.theme.TravelType
+import com.trian0.viary.ui.theme.White
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.Date
 
-private val BudgetMaxLength = InputTransformation.maxLength(15)
+private const val BUDGET_MAX_LENGTH = 15
+private val MapHeight = 250.dp
+private val SheetTop = 214.dp
+private val LiveBlue = Color(0xFF0095D0)
+private val ChipBorder = Color(0xFFCBD5D8)
 
 @Composable
 fun CheckpointScreen(
@@ -127,22 +131,19 @@ fun CheckpointScreen(
 
     CheckpointScreenView(
         modifier = Modifier,
-        onNavigateBack,
+        onNavigateBack = onNavigateBack,
         viaryName = uiState.viaryName,
-        currentCoverImagePath = uiState.checkpointCoverPath,
-        onCoverImageSelected = {
-            viewModel.onIntent(CheckpointContract.CheckpointIntent.OnCoverImageSelected(it))
-        },
-        checkpointName,
-        uiState.checkpointNameError,
-        country.symbol,
-        country.currency,
-        checkpointBudget,
-        uiState.checkpointBudgetError,
+        currentLocation = uiState.currentLocation,
+        checkpointName = checkpointName,
+        checkpointNameError = uiState.checkpointNameError,
+        symbol = country.symbol,
+        currency = country.currency,
+        checkpointBudget = checkpointBudget,
+        checkpointBudgetError = uiState.checkpointBudgetError,
         initialBudget = uiState.initialBudget,
-        uiState.previewAccumulated,
-        uiState.previewRemaining,
-        uiState.capturedImages,
+        previewAccumulated = uiState.previewAccumulated,
+        previewRemaining = uiState.previewRemaining,
+        capturedImages = uiState.capturedImages,
         onImageAdded = {
             viewModel.onIntent(CheckpointContract.CheckpointIntent.OnImageAdded(it))
         },
@@ -152,17 +153,16 @@ fun CheckpointScreen(
         onSaveCheckpointClicked = {
             viewModel.onIntent(CheckpointContract.CheckpointIntent.OnSaveCheckpointClicked)
         },
-        isLoading = uiState.isLoading
+        isLoading = uiState.isLoading,
     )
 }
 
 @Composable
 fun CheckpointScreenView(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
     viaryName: String,
-    currentCoverImagePath: String? = null,
-    onCoverImageSelected: (Uri) -> Unit = {},
+    currentLocation: GeoPoint? = null,
     checkpointName: TextFieldState = rememberTextFieldState(),
     checkpointNameError: Boolean = false,
     symbol: String = "",
@@ -178,331 +178,297 @@ fun CheckpointScreenView(
     onSaveCheckpointClicked: () -> Unit = {},
     isLoading: Boolean = false,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Column(
+    val moneySymbol = symbol.ifEmpty { "R$" }
+
+    Box(modifier = modifier.fillMaxSize().background(Travel.Background)) {
+        CheckpointMap(
+            location = currentLocation,
+            bottomInset = MapHeight - SheetTop,
             modifier = Modifier
                 .fillMaxWidth()
-                .wrapContentHeight()
+                .height(MapHeight)
+                .align(Alignment.TopCenter),
+        )
+
+        CheckpointTopBar(
+            onNavigateBack = onNavigateBack,
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(start = 22.dp, end = 22.dp, top = 8.dp),
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = SheetTop)
+                .imePadding()
+                .clip(RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
+                .background(White),
         ) {
-            Row(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight()
+                    .padding(top = 12.dp, bottom = 16.dp)
+                    .align(Alignment.CenterHorizontally)
+                    .size(width = 40.dp, height = 4.dp)
+                    .clip(CircleShape)
+                    .background(Travel.Handle),
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 22.dp),
             ) {
-                Icon(
-                    Icons.Outlined.Close,
-                    contentDescription = null,
-                    tint = Primary10,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .align(Alignment.CenterVertically)
-                        .clickable { onNavigateBack() },
+                CheckpointHeader(viaryName = viaryName)
+
+                FieldLabel(
+                    text = stringResource(R.string.checkpoint_place_label),
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+                PillTextField(
+                    state = checkpointName,
+                    placeholder = stringResource(R.string.checkpoint_screen_checkpoint_name_placeholder),
+                    isError = checkpointNameError,
+                    leadingIcon = Icons.Outlined.LocationOn,
                 )
 
-                Text(
-                    modifier = Modifier
-                        .align(Alignment.CenterVertically)
-                        .padding(start = 9.dp),
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium
-                )
-            }
-
-            Text(
-                modifier = Modifier.padding(top = 30.dp),
-                text = viaryName,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            ImagePicker(
-                modifier = Modifier.padding(top = 40.dp),
-                label = stringResource(R.string.checkpoint_screen_image_picker_title),
-                imageSelectedTitle = stringResource(R.string.checkpoint_screen_image_picker_title),
-                imageSelectedSubtitle = stringResource(R.string.create_screen_image_picker_selected_subtitle),
-                currentImagePath = currentCoverImagePath,
-                onImageSelected = {
-                    onCoverImageSelected(it)
-                }
-            )
-
-            Text(
-                modifier = Modifier.padding(top = 40.dp),
-                text = stringResource(R.string.checkpoint_screen_checkpoint_name_label),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = Primary10
-            )
-
-            ElevatedOutlinedTextField(
-                state = checkpointName,
-                modifier = Modifier.padding(top = 10.dp),
-                icon = Icons.Outlined.LocationOn,
-                label = stringResource(R.string.checkpoint_screen_checkpoint_name_placeholder),
-                isError = checkpointNameError
-            )
-
-            Row(
-                modifier = Modifier
-                    .padding(top = 32.dp)
-                    .fillMaxWidth()
-            ) {
-                Card(
-                    modifier = Modifier.weight(1f),
-                    colors = CardColors(
-                        containerColor = Secondary90,
-                        contentColor = Primary20,
-                        disabledContainerColor = Secondary90,
-                        disabledContentColor = Primary20
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = stringResource(R.string.checkpoint_screen_checkpoint_current_time_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Secondary30,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        val pattern = stringResource(R.string.date_format_hh_mm)
-                        val locale = LocalLocale.current.platformLocale
-                        val dateFormat = remember(pattern, locale) { SimpleDateFormat(pattern, locale) }
-
-                        Row(
-                            modifier = Modifier.padding(top = 36.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                imageVector = Icons.Outlined.AccessTime,
-                                contentDescription = null,
-                                tint = Primary30,
-                            )
-
-                            Text(
-                                modifier = Modifier.padding(start = 8.dp),
-                                text = dateFormat.format(Date()),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp,
-                                color = Neutral10,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.weight(0.1f))
-
-                Card(
-                    modifier = Modifier.weight(1f),
-                    colors = CardColors(
-                        containerColor = Secondary90,
-                        contentColor = Primary20,
-                        disabledContainerColor = Secondary90,
-                        disabledContentColor = Primary20
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = stringResource(R.string.checkpoint_screen_checkpoint_expenses_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Secondary30,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        Row(
-                            modifier = Modifier.padding(top = 36.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = symbol.ifEmpty { "R$" },
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp,
-                                color = Primary30,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-
-                            Text(
-                                modifier = Modifier.padding(start = 8.dp),
-                                text = previewAccumulated.toString(),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp,
-                                color = Neutral10,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            }
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 40.dp),
-                colors = CardColors(
-                    containerColor = Secondary90,
-                    contentColor = Primary20,
-                    disabledContainerColor = Secondary90,
-                    disabledContentColor = Primary20
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Column(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(32.dp)
+                        .padding(top = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.checkpoint_screen_checkpoint_stop_expenses_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Primary10
+                    BalanceCard(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(R.string.checkpoint_accumulated_label),
+                        value = formatMoney(moneySymbol, previewAccumulated),
+                        background = Travel.Background,
+                        contentColor = Travel.Ink,
                     )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        ElevatedOutlinedTextField(
-                            state = checkpointBudget,
-                            modifier = Modifier.weight(0.6f),
-                            keyboardType = KeyboardType.Number,
-                            inputTransformation = BudgetMaxLength,
-                            outputTransformation = remember(symbol) { CurrencyOutputTransformation(symbol) },
-                            isError = checkpointBudgetError
-                        )
-
-                        Card(
-                            modifier = Modifier
-                                .height(56.dp)
-                                .padding(start = 28.dp),
-                            colors = CardColors(
-                                containerColor = Secondary80,
-                                contentColor = Tertiary10,
-                                disabledContainerColor = Secondary80,
-                                disabledContentColor = Tertiary10
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .align(Alignment.CenterHorizontally),
-                                text = currency,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Tertiary10
-                            )
-                        }
-                    }
-
-                    HorizontalDivider(
-                        modifier = Modifier.padding(top = 24.dp),
-                        thickness = 1.dp,
-                        color = Primary20.copy(alpha = 0.1f)
+                    BalanceCard(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(R.string.checkpoint_remaining_label),
+                        value = formatMoney(moneySymbol, previewRemaining),
+                        background = Travel.Peach,
+                        contentColor = if (previewRemaining < 0) BudgetExceeded else Travel.PeachText,
                     )
+                }
 
-                    Row(
+                FieldLabel(
+                    text = stringResource(
+                        R.string.checkpoint_spending_label,
+                        formatMoney(moneySymbol, initialBudget),
+                    ),
+                    modifier = Modifier.padding(top = 14.dp),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PillTextField(
+                        modifier = Modifier.weight(1f),
+                        state = checkpointBudget,
+                        placeholder = "",
+                        isError = checkpointBudgetError,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        maxLength = BUDGET_MAX_LENGTH,
+                        outputTransformation = remember(moneySymbol) { CurrencyOutputTransformation(moneySymbol) },
+                    )
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                            .height(52.dp)
+                            .clip(CircleShape)
+                            .background(Travel.Ink)
+                            .padding(horizontal = 18.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = stringResource(R.string.checkpoint_screen_checkpoint_initial_budget_label),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Normal,
-                            color = Primary10
-                        )
-
-                        Text(
-                            text = "$symbol $initialBudget",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.checkpoint_screen_checkpoint_remaining_balance_label),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Normal,
-                            color = Primary10
-                        )
-
-                        Text(
-                            text = "$symbol $previewRemaining",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = if (previewRemaining < 0) BudgetExceeded else BudgetPositive
-                        )
+                        Text(text = currency, style = TravelType.Chip, color = White, maxLines = 1)
                     }
                 }
+
+                CapturedMomentsRow(
+                    modifier = Modifier.padding(top = 14.dp, bottom = 16.dp),
+                    images = capturedImages,
+                    onAddImage = onImageAdded,
+                    onRemoveImage = onImageRemoved,
+                )
             }
 
-            CapturedMomentsRow(
-                modifier = Modifier.padding(top = 32.dp),
-                images = capturedImages,
-                onAddImage = { uri ->
-                    onImageAdded(uri)
-                },
-                onRemoveImage = { uri ->
-                    onImageRemoved(uri)
-                }
-            )
-
-            ViaryButton(
-                modifier = Modifier.padding(top = 32.dp),
+            TravelPrimaryButton(
                 label = stringResource(R.string.checkpoint_screen_checkpoint_save_checkpoint_button),
-                icon = Icons.Filled.AddCircle,
-                onClicked = onSaveCheckpointClicked,
-                isLoading = isLoading
+                onClick = onSaveCheckpointClicked,
+                isLoading = isLoading,
+                icon = Icons.Rounded.Check,
+                modifier = Modifier
+                    .padding(horizontal = 22.dp, vertical = 12.dp)
+                    .navigationBarsPadding(),
             )
         }
     }
 }
 
 @Composable
+private fun CheckpointTopBar(onNavigateBack: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .shadow(4.dp, CircleShape)
+                .clip(CircleShape)
+                .background(White)
+                .clickable(role = Role.Button, onClick = onNavigateBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.checkpoint_back),
+                tint = Travel.Ink,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .height(46.dp)
+                .shadow(4.dp, CircleShape)
+                .clip(CircleShape)
+                .background(White)
+                .padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(LiveBlue)
+            )
+            Text(text = stringResource(R.string.checkpoint_gps_live), style = TravelType.Chip, color = Travel.Ink)
+        }
+    }
+}
+
+@Composable
+private fun CheckpointHeader(viaryName: String) {
+    val locale = LocalLocale.current.platformLocale
+    val timeFormat = remember(locale) { DateFormat.getTimeInstance(DateFormat.SHORT, locale) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stringResource(R.string.checkpoint_title), style = TravelType.CardTitle, color = Travel.Ink)
+            Row(
+                modifier = Modifier.padding(top = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(18.dp)
+                        .clip(CircleShape)
+                        .background(Travel.Peach),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LocationOn,
+                        contentDescription = null,
+                        tint = Travel.PeachText,
+                        modifier = Modifier.size(12.dp),
+                    )
+                }
+                Text(
+                    text = viaryName,
+                    style = TravelType.Subtitle,
+                    color = Travel.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .padding(start = 12.dp)
+                .height(30.dp)
+                .border(BorderStroke(1.dp, ChipBorder), CircleShape)
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.AccessTime,
+                contentDescription = null,
+                tint = Travel.Ink,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = remember(timeFormat) { timeFormat.format(Date()) },
+                style = TravelType.FieldLabel,
+                color = Travel.Ink,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BalanceCard(
+    label: String,
+    value: String,
+    background: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(background)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+    ) {
+        Text(
+            text = label,
+            style = TravelType.Meta.copy(fontSize = 12.sp),
+            color = if (contentColor == Travel.Ink) Travel.Muted else contentColor,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            modifier = Modifier.padding(top = 4.dp),
+            text = value,
+            style = TravelType.SectionTitle,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun formatMoney(symbol: String, value: Double): String {
+    val locale = LocalLocale.current.platformLocale
+    return "$symbol ${String.format(locale, "%,.2f", value)}"
+}
+
+@Composable
 fun CheckpointScreenSkeleton() {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 60.dp, start = 16.dp, end = 16.dp, bottom = 32.dp)
+            .fillMaxSize()
+            .background(Travel.Background)
+            .statusBarsPadding()
+            .padding(top = 8.dp, start = 22.dp, end = 22.dp, bottom = 32.dp)
     ) {
         ShimmerEffect(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(120.dp)
+                .height(160.dp)
         )
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         ShimmerEffect(
             modifier = Modifier
@@ -512,19 +478,16 @@ fun CheckpointScreenSkeleton() {
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ShimmerEffect(
                 modifier = Modifier
                     .weight(1f)
-                    .height(30.dp)
+                    .height(60.dp)
             )
-
-            Spacer(modifier = Modifier.weight(0.1f))
-
             ShimmerEffect(
                 modifier = Modifier
                     .weight(1f)
-                    .height(30.dp)
+                    .height(60.dp)
             )
         }
     }
@@ -533,5 +496,5 @@ fun CheckpointScreenSkeleton() {
 @Preview(showBackground = true)
 @Composable
 fun CheckpointScreenPreview() {
-    CheckpointScreenView(Modifier, viaryName = "Vumbora")
+    CheckpointScreenView(viaryName = "Vumbora", symbol = "R$", currency = "BRL", initialBudget = 500.0, previewRemaining = 500.0)
 }

@@ -202,4 +202,4 @@ Quando um arquivo fica extenso demais, sugira dividi-lo em arquivos menores e ma
 
 ### Design de Referência
 
-O design de referência pode ser encontrado em documentos/viary/viary_travel.html
+O design de referência pode ser encontrado em Documents/Viary/viary_travel.html

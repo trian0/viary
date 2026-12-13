@@ -102,19 +102,21 @@
     <!-- Create Screen -->
 
     <!-- Checkpoint Screen -->
-    <string name="checkpoint_screen_image_picker_title">New Checkpoint</string>
-    <string name="checkpoint_screen_checkpoint_name_label">PLACE NAME</string>
     <string name="checkpoint_screen_checkpoint_name_placeholder">Where are you now?</string>
-    <string name="checkpoint_screen_checkpoint_current_time_label">CURRENT TIME</string>
-    <string name="checkpoint_screen_checkpoint_expenses_label">ACCUMULATED EXPENSE</string>
-    <string name="checkpoint_screen_checkpoint_stop_expenses_label">SPENDING AT THIS STOP</string>
-    <string name="checkpoint_screen_checkpoint_initial_budget_label">Initial Budget</string>
-    <string name="checkpoint_screen_checkpoint_remaining_balance_label">Remaining Balance</string>
     <string name="checkpoint_screen_checkpoint_save_checkpoint_button">Save Checkpoint</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_title">Checkpoint Created</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_message">Your stop was created successfully, enjoy the rest of the trip!</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_button">Let\'s Go!</string>
     <string name="checkpoint_screen_checkpoint_error_dialog_message">Error creating checkpoint!</string>
+    <string name="checkpoint_gps_live">GPS live</string>
+    <string name="checkpoint_title">Checkpoint</string>
+    <string name="checkpoint_back">Back</string>
+    <string name="checkpoint_place_label">Place name</string>
+    <string name="checkpoint_accumulated_label">Accumulated expense</string>
+    <string name="checkpoint_remaining_label">Remaining balance</string>
+    <string name="checkpoint_spending_label">Spending at this stop · budget %1$s</string>
+    <string name="checkpoint_moment_label">Captured moment</string>
+    <string name="checkpoint_add_photo">Add photo</string>
     <!-- Checkpoint Screen -->
 
     <!-- Share Card -->
@@ -140,7 +142,6 @@
 
     <!-- Date Formats -->
     <string name="date_format_hh_mm_ss" translatable="false">"HH:mm:ss"</string>
-    <string name="date_format_hh_mm" translatable="false">"HH:mm"</string>
     <!-- Date Formats -->
 
     <!-- Intro -->

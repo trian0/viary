@@ -69,16 +69,12 @@ class ViaryRepository(
         return checkpointDao.getByViaryId(viaryId).map { it.toCheckpoint() }
     }
 
-    suspend fun saveCheckpointWithPath(
-        checkpoint: Checkpoint,
-        coverPath: String?,
-        imagesUri: List<Uri>
-    ) {
+    suspend fun saveCheckpoint(checkpoint: Checkpoint, imagesUri: List<Uri>) {
         val savedPaths = withContext(Dispatchers.IO) {
             imagesUri.mapNotNull { uri -> saveImageToInternalStorage(context, uri) }
         }
         val entity = checkpoint.toEntity().copy(
-            imageUri = coverPath,
+            imageUri = savedPaths.firstOrNull(),
             images = savedPaths.joinToString(",")
         )
         checkpointDao.insert(entity)
