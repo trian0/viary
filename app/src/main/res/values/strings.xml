@@ -243,4 +243,5 @@
     <string name="new_stay_save">Add stay</string>
     <string name="new_stay_save_error">Couldn\'t save the stay. Try again.</string>
     <string name="plan_detail_stay_empty_value">—</string>
+    <string name="new_activity_save_error">Couldn\'t save the activity. Try again.</string>
 </resources>

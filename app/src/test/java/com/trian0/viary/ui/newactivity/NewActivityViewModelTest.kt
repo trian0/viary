@@ -5,6 +5,7 @@ import com.trian0.viary.MainDispatcherRule
 import com.trian0.viary.data.database.entities.PlanActivityEntity
 import com.trian0.viary.data.models.PlanActivityCategory
 import com.trian0.viary.data.repositories.PlanRepository
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
@@ -95,5 +96,25 @@ class NewActivityViewModelTest {
         viewModel.onIntent(NewActivityContract.NewActivityIntent.ClearErrors)
 
         assertFalse(viewModel.currentState.placeError)
+    }
+
+    @Test
+    fun `a failing save reopens the button and flags the error`() = runTest {
+        coEvery { repository.saveActivity(any()) } throws IllegalStateException("db")
+
+        save()
+
+        assertFalse(viewModel.currentState.isSaving)
+        assertTrue(viewModel.currentState.saveError)
+    }
+
+    @Test
+    fun `a second save while saving is ignored`() = runTest {
+        coEvery { repository.saveActivity(any()) } coAnswers { kotlinx.coroutines.awaitCancellation() }
+
+        save()
+        save()
+
+        coVerify(exactly = 1) { repository.saveActivity(any()) }
     }
 }

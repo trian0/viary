@@ -17,11 +17,12 @@ class NewActivityViewModel(
         when (intent) {
             is NewActivityContract.NewActivityIntent.Save -> save(intent)
             NewActivityContract.NewActivityIntent.ClearErrors ->
-                setState { copy(placeError = false, durationError = false, costError = false) }
+                setState { copy(placeError = false, durationError = false, costError = false, saveError = false, isSaving = false) }
         }
     }
 
     private fun save(intent: NewActivityContract.NewActivityIntent.Save) {
+        if (currentState.isSaving) return
         val duration = parseDuration(intent.duration)
         val cost = parseCost(intent.cost)
         val placeError = intent.place.isBlank()
@@ -40,14 +41,14 @@ class NewActivityViewModel(
             cost = cost,
             notes = intent.notes.trim().ifEmpty { null },
         )
-        setState { copy(isSaving = true) }
+        setState { copy(isSaving = true, saveError = false) }
         viewModelScope.launch {
             try {
                 repository.saveActivity(activity)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                setState { copy(isSaving = false) }
+                setState { copy(isSaving = false, saveError = true) }
                 return@launch
             }
             setState { copy(isSaving = false) }

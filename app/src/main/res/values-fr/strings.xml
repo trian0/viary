@@ -237,4 +237,5 @@
     <string name="new_stay_save">Ajouter l\'hébergement</string>
     <string name="new_stay_save_error">Impossible d\'enregistrer l\'hébergement. Réessayez.</string>
     <string name="plan_detail_stay_empty_value">—</string>
+    <string name="new_activity_save_error">Impossible d\'enregistrer l\'activité. Réessayez.</string>
 </resources>

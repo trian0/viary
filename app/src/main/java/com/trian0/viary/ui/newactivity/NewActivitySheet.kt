@@ -236,6 +236,8 @@ fun NewActivitySheetContent(
             maxLength = NOTES_MAX_LENGTH,
         )
 
+        if (state.saveError) FieldError(stringResource(R.string.new_activity_save_error))
+
         TravelPrimaryButton(
             modifier = Modifier
                 .padding(top = 20.dp, bottom = 28.dp)

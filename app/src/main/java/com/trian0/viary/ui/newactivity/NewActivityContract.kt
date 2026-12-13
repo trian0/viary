@@ -10,6 +10,7 @@ interface NewActivityContract {
         val durationError: Boolean = false,
         val costError: Boolean = false,
         val isSaving: Boolean = false,
+        val saveError: Boolean = false,
     ) : MviInterfaces.UiState
 
     sealed class NewActivityIntent : MviInterfaces.UiIntent {
