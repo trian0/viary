@@ -209,6 +209,15 @@ fun NewPlanSheetContent(
             )
         }
 
+        if (state.saveError) {
+            Text(
+                modifier = Modifier.padding(start = 6.dp, top = 8.dp),
+                text = stringResource(R.string.new_plan_save_error),
+                style = TravelType.Meta,
+                color = BudgetExceeded,
+            )
+        }
+
         InfoNote(stringResource(R.string.new_plan_draft_hint), Modifier.padding(top = 12.dp))
 
         TravelPrimaryButton(

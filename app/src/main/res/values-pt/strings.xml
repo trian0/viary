@@ -179,6 +179,7 @@
     <string name="new_plan_date_ok">OK</string>
     <string name="new_plan_date_cancel">Cancelar</string>
     <string name="new_plan_dates_error">A data de fim deve ser igual ou posterior à de início.</string>
+    <string name="new_plan_save_error">Não foi possível salvar o plano. Tente de novo.</string>
     <string name="new_plan_draft_hint">Sem data de início, o plano é salvo como rascunho.</string>
     <string name="new_plan_save">Salvar plano</string>
     <string name="plans_open">Abrir plano</string>

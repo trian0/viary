@@ -186,6 +186,7 @@
     <string name="new_plan_date_ok">OK</string>
     <string name="new_plan_date_cancel">Cancel</string>
     <string name="new_plan_dates_error">The end date must be on or after the start date.</string>
+    <string name="new_plan_save_error">Couldn\'t save the plan. Try again.</string>
     <string name="new_plan_draft_hint">Without a start date, the plan is saved as a draft.</string>
     <string name="new_plan_save">Save plan</string>
     <string name="plans_open">Open plan</string>

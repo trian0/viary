@@ -179,6 +179,7 @@
     <string name="new_plan_date_ok">OK</string>
     <string name="new_plan_date_cancel">Cancelar</string>
     <string name="new_plan_dates_error">La fecha de fin debe ser igual o posterior a la de inicio.</string>
+    <string name="new_plan_save_error">No se pudo guardar el plan. Inténtalo de nuevo.</string>
     <string name="new_plan_draft_hint">Sin fecha de inicio, el plan se guarda como borrador.</string>
     <string name="new_plan_save">Guardar plan</string>
     <string name="plans_open">Abrir plan</string>

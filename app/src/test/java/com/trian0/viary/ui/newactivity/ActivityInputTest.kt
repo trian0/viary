@@ -27,6 +27,15 @@ class ActivityInputTest {
     }
 
     @Test
+    fun `rejects durations that overflow or exceed a day`() {
+        assertNull(parseDuration("99999999999:00"))
+        assertNull(parseDuration("99999999999h"))
+        assertNull(parseDuration("3000000h"))
+        assertNull(parseDuration("25h"))
+        assertEquals(24 * 60, parseDuration("24h"))
+    }
+
+    @Test
     fun `formats minutes back to the same style`() {
         assertEquals("1h 30m", formatDuration(90))
         assertEquals("45m", formatDuration(45))

@@ -179,6 +179,7 @@
     <string name="new_plan_date_ok">OK</string>
     <string name="new_plan_date_cancel">Annuler</string>
     <string name="new_plan_dates_error">La date de fin doit être égale ou postérieure à la date de début.</string>
+    <string name="new_plan_save_error">Impossible d\'enregistrer le plan. Réessayez.</string>
     <string name="new_plan_draft_hint">Sans date de début, le plan est enregistré comme brouillon.</string>
     <string name="new_plan_save">Enregistrer le plan</string>
     <string name="plans_open">Ouvrir le plan</string>

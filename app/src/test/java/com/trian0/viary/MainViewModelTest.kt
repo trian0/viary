@@ -147,6 +147,20 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `navState - segue para Home mesmo se a consulta de viagens falhar`() = runTest {
+        every { introStore.hasSeenIntro() } returns false
+        coEvery { repository.getTotalViary() } throws IllegalStateException("db")
+        viewModel = MainViewModel(repository, httpClient, introStore, mainDispatcherRule.testDispatcher)
+
+        viewModel.navState.test {
+            var next = awaitItem()
+            if (next == SplashNavState.Loading) next = awaitItem()
+            assertEquals(SplashNavState.NavigateToHome, next)
+        }
+        assertFalse(viewModel.showIntro.value)
+    }
+
+    @Test
     fun `showIntro - false quando a intro ja foi vista`() = runTest {
         every { introStore.hasSeenIntro() } returns true
         viewModel = MainViewModel(repository, httpClient, introStore, mainDispatcherRule.testDispatcher)

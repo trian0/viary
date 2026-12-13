@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.trian0.viary.MainDispatcherRule
 import com.trian0.viary.data.database.entities.PlanEntity
 import com.trian0.viary.data.repositories.PlanRepository
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
@@ -81,6 +82,31 @@ class NewPlanViewModelTest {
         assertEquals("SP", saved.captured.origin)
         assertEquals("Paraty", saved.captured.destination)
         assertFalse(viewModel.currentState.nameError)
+    }
+
+    @Test
+    fun `failed save shows error, releases the button and does not emit Saved`() = runTest {
+        coEvery { repository.save(any()) } throws IllegalStateException("db")
+
+        viewModel.effect.test {
+            save()
+
+            expectNoEvents()
+        }
+        assertTrue(viewModel.currentState.saveError)
+        assertFalse(viewModel.currentState.isSaving)
+    }
+
+    @Test
+    fun `second save while one is running is ignored`() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        coEvery { repository.save(any()) } coAnswers { gate.await() }
+
+        save()
+        save()
+        gate.complete(Unit)
+
+        coVerify(exactly = 1) { repository.save(any()) }
     }
 
     @Test

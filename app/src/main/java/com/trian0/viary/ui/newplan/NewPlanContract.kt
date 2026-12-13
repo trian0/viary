@@ -9,6 +9,7 @@ interface NewPlanContract {
         val nameError: Boolean = false,
         val datesError: Boolean = false,
         val isSaving: Boolean = false,
+        val saveError: Boolean = false,
     ) : MviInterfaces.UiState
 
     sealed class NewPlanIntent : MviInterfaces.UiIntent {

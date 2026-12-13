@@ -10,6 +10,7 @@ import com.trian0.viary.data.models.Country
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.data.utils.currencySymbolFor
 import com.trian0.viary.helpers.IntroStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -76,7 +77,14 @@ class MainViewModel(
     }
 
     private suspend fun checkInitialSetup() {
-        _showIntro.value = withContext(ioDispatcher) { shouldShowIntro() }
+        _showIntro.value = try {
+            withContext(ioDispatcher) { shouldShowIntro() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(e)
+            false
+        }
         delay(50.milliseconds)
         _navState.value = SplashNavState.NavigateToHome
     }
