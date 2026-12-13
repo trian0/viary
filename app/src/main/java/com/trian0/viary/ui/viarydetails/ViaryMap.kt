@@ -233,6 +233,7 @@ private fun ViaryMapContent(
                 )
             }
             val points = routeLine.ifEmpty { mapMarkers.map { it.point } }
+            val visibleArea = EdgeInsets(topInsetPx, 0.0, bottomInsetPx, 0.0)
             val camera = when {
                 points.size >= 2 -> mapView.mapboxMap.cameraForCoordinates(
                     points,
@@ -250,9 +251,10 @@ private fun ViaryMapContent(
                 points.size == 1 -> CameraOptions.Builder()
                     .center(points[0])
                     .zoom(SINGLE_POINT_ZOOM)
+                    .padding(visibleArea)
                     .build()
 
-                else -> CameraOptions.Builder().zoom(EMPTY_MAP_ZOOM).build()
+                else -> CameraOptions.Builder().zoom(EMPTY_MAP_ZOOM).padding(visibleArea).build()
             }
             mapView.camera.easeTo(camera)
         }

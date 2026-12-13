@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -163,6 +164,7 @@ fun DetailsStatTile(
     val valueColor = if (highlighted) Travel.PeachText else Travel.Ink
     Column(
         modifier = modifier
+            .fillMaxHeight()
             .clip(RoundedCornerShape(22.dp))
             .background(container)
             .padding(horizontal = 14.dp, vertical = 13.dp),
@@ -173,8 +175,6 @@ fun DetailsStatTile(
             style = TravelType.Stat.copy(fontSize = 17.sp),
             color = valueColor,
             modifier = Modifier.padding(top = 4.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
