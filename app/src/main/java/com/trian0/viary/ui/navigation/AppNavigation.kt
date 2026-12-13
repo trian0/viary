@@ -116,9 +116,16 @@ fun AppNavigation(
         }
         composable(NavigationItem.Historical.route) {
             HistoricalScreen(
+                mainViewModel = viewModel,
                 onViaryClick = { viaryId ->
                     navController.navigate(NavigationItem.ViaryDetails.route(viaryId))
-                }
+                },
+                onNavigateCreate = {
+                    // antes de saber se ha viagem em andamento, o destino certo ainda e incerto
+                    if (viewModel.isViaryStateLoaded) {
+                        navController.navigate(NavigationItem.primaryAction(viewModel.hasViaryInProgress).route)
+                    }
+                },
             )
         }
         composable(

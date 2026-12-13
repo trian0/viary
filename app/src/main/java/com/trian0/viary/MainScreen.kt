@@ -39,6 +39,7 @@ private val screensWithoutBottomBar = setOf(
 private val travelStyledScreens = setOf(
     NavigationItem.Home.route,
     NavigationItem.Plans.route,
+    NavigationItem.Historical.route,
     NavigationItem.PlanDetail.route,
     NavigationItem.PlanDay.route,
     NavigationItem.Create.route,

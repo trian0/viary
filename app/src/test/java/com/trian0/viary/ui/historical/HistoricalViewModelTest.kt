@@ -14,6 +14,7 @@ import io.mockk.mockkStatic
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -52,47 +53,59 @@ class HistoricalViewModelTest {
         every { Log.e(any(), any(), any()) } returns 0
     }
 
+    private fun stubCheckpoints(
+        last: Map<String, Checkpoint> = emptyMap(),
+        totals: Map<String, Double> = emptyMap(),
+    ) {
+        coEvery { repository.getLastCheckpointsOfCompleted() } returns last
+        coEvery { repository.getExpenseTotalsOfCompleted() } returns totals
+    }
+
     @Test
     fun `ao criar - lista vazia, deve definir lastCheckpoints como vazio`() = runTest {
         every { repository.allCompleted } returns flowOf(emptyList())
+        stubCheckpoints()
         viewModel = HistoricalViewModel(repository, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             val state = awaitItem()
             assertTrue(state.lastCheckpoints.isEmpty())
+            assertTrue(state.totalSpent.isEmpty())
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun `ao criar - com viagens concluidas, deve montar mapa lastCheckpoints`() = runTest {
-        val entities = listOf(makeEntity("v1"), makeEntity("v2"))
-        every { repository.allCompleted } returns flowOf(entities)
-        coEvery { repository.getCheckpointsByViaryId("v1") } returns emptyList()
-        coEvery { repository.getCheckpointsByViaryId("v2") } returns emptyList()
+    fun `ao criar - viagem sem checkpoints, deve ter ultimo nulo e gasto zero`() = runTest {
+        every { repository.allCompleted } returns flowOf(listOf(makeEntity("v1"), makeEntity("v2")))
+        stubCheckpoints()
         viewModel = HistoricalViewModel(repository, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             val state = awaitItem()
             assertEquals(2, state.lastCheckpoints.size)
-            assertTrue(state.lastCheckpoints.containsKey("v1"))
-            assertTrue(state.lastCheckpoints.containsKey("v2"))
+            assertNull(state.lastCheckpoints["v1"])
+            assertEquals(0.0, state.totalSpent["v1"] ?: -1.0, 0.001)
+            assertEquals(0.0, state.totalSpent["v2"] ?: -1.0, 0.001)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun `ao criar - deve montar mapa lastCheckpoints com ultimo checkpoint por viary`() = runTest {
-        val entity = makeEntity("v1")
-        val checkpoint1 = Checkpoint(viaryId = "v1", placeName = "Parada 1")
-        val checkpoint2 = Checkpoint(viaryId = "v1", placeName = "Parada 2")
-        every { repository.allCompleted } returns flowOf(listOf(entity))
-        coEvery { repository.getCheckpointsByViaryId("v1") } returns listOf(checkpoint1, checkpoint2)
+    fun `ao criar - deve montar ultimo checkpoint e gasto total por viary`() = runTest {
+        every { repository.allCompleted } returns flowOf(listOf(makeEntity("v1"), makeEntity("v2")))
+        stubCheckpoints(
+            last = mapOf("v1" to Checkpoint(viaryId = "v1", placeName = "Parada 2")),
+            totals = mapOf("v1" to 225.5),
+        )
         viewModel = HistoricalViewModel(repository, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             val state = awaitItem()
             assertEquals("Parada 2", state.lastCheckpoints["v1"]?.placeName)
+            assertNull(state.lastCheckpoints["v2"])
+            assertEquals(225.5, state.totalSpent["v1"] ?: -1.0, 0.001)
+            assertEquals(0.0, state.totalSpent["v2"] ?: -1.0, 0.001)
             cancelAndIgnoreRemainingEvents()
         }
     }

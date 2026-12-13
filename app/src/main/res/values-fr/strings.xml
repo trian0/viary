@@ -64,9 +64,12 @@
     <!-- Viary Details Screen -->
 
     <!-- Historical Screen -->
-    <string name="historical_screen_title">HISTORIQUE DES VOYAGES</string>
-    <string name="historical_screen_subtitle">Tous les voyages que vous avez terminés.</string>
-    <string name="historical_screen_empty">Aucun voyage terminé pour le moment.</string>
+    <string name="historical_header_title">Historique des voyages</string>
+    <string name="historical_header_subtitle">Chaque voyage que vous avez terminé</string>
+    <string name="historical_completed">Terminé</string>
+    <string name="historical_spent">%1$s dépensés</string>
+    <string name="historical_next_title">Votre prochain voyage ira ici</string>
+    <string name="historical_next_subtitle">Lancez un nouveau Viary pour remplir votre historique</string>
     <!-- Historical Screen -->
 
     <!-- Create Screen -->

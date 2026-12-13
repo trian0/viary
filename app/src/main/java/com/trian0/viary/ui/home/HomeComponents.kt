@@ -1,7 +1,6 @@
 package com.trian0.viary.ui.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,9 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
@@ -48,10 +45,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.trian0.viary.R
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.ui.components.ShimmerEffect
+import com.trian0.viary.ui.components.TripCover
 import com.trian0.viary.ui.plans.components.GlassButton
 import com.trian0.viary.ui.splash.IntroIllustration
 import com.trian0.viary.ui.theme.Travel
@@ -220,23 +217,7 @@ fun LastTripHero(
             .clickable(role = Role.Button, onClick = onOpen)
             .testTag("home_last_trip"),
     ) {
-        val fallbackCover = painterResource(R.drawable.ic_card_plan)
-        if (viary.selectedImage.isNullOrBlank()) {
-            Image(
-                painter = fallbackCover,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
-            AsyncImage(
-                model = viary.selectedImage,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                error = fallbackCover,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        TripCover(image = viary.selectedImage, modifier = Modifier.fillMaxSize())
         Box(
             modifier = Modifier
                 .fillMaxSize()
