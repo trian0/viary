@@ -56,6 +56,7 @@ import com.trian0.viary.MainViewModel
 import com.trian0.viary.R
 import com.trian0.viary.data.models.GeoPoint
 import com.trian0.viary.data.utils.CurrencyOutputTransformation
+import com.trian0.viary.data.utils.formatMoney
 import com.trian0.viary.ui.components.CapturedMomentsRow
 import com.trian0.viary.ui.components.ErrorDialog
 import com.trian0.viary.ui.components.ShimmerEffect
@@ -178,6 +179,7 @@ fun CheckpointScreenView(
     isLoading: Boolean = false,
 ) {
     val moneySymbol = symbol.ifEmpty { "R$" }
+    val locale = LocalLocale.current.platformLocale
 
     Box(modifier = modifier.fillMaxSize().background(Travel.Background)) {
         CheckpointMap(
@@ -241,14 +243,14 @@ fun CheckpointScreenView(
                     BalanceCard(
                         modifier = Modifier.weight(1f),
                         label = stringResource(R.string.checkpoint_accumulated_label),
-                        value = formatMoney(moneySymbol, previewAccumulated),
+                        value = formatMoney(previewAccumulated, moneySymbol, locale),
                         background = Travel.Background,
                         contentColor = Travel.Ink,
                     )
                     BalanceCard(
                         modifier = Modifier.weight(1f),
                         label = stringResource(R.string.checkpoint_remaining_label),
-                        value = formatMoney(moneySymbol, previewRemaining),
+                        value = formatMoney(previewRemaining, moneySymbol, locale),
                         background = Travel.Peach,
                         contentColor = if (previewRemaining < 0) BudgetExceeded else Travel.PeachText,
                     )
@@ -257,7 +259,7 @@ fun CheckpointScreenView(
                 FieldLabel(
                     text = stringResource(
                         R.string.checkpoint_spending_label,
-                        formatMoney(moneySymbol, initialBudget),
+                        formatMoney(initialBudget, moneySymbol, locale),
                     ),
                     modifier = Modifier.padding(top = 14.dp),
                 )
@@ -444,12 +446,6 @@ private fun BalanceCard(
             overflow = TextOverflow.Ellipsis,
         )
     }
-}
-
-@Composable
-private fun formatMoney(symbol: String, value: Double): String {
-    val locale = LocalLocale.current.platformLocale
-    return "$symbol ${String.format(locale, "%,.2f", value)}"
 }
 
 @Composable
