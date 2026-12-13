@@ -24,8 +24,13 @@ class NewStayViewModelTest {
     private val repository = mockk<PlanRepository>(relaxed = true)
     private val viewModel by lazy { NewStayViewModel(repository) }
 
-    private fun save(name: String = " Pousada ", address: String = " Centro ", checkIn: Int? = 840, code: String = " AB12 ") =
-        viewModel.onIntent(NewStayContract.NewStayIntent.Save("p1", name, address, checkIn, code))
+    private fun save(
+        name: String = " Pousada ",
+        address: String = " Centro ",
+        checkIn: Int? = 840,
+        code: String = " AB12 ",
+        id: String? = null,
+    ) = viewModel.onIntent(NewStayContract.NewStayIntent.Save(id, "p1", name, address, checkIn, code))
 
     @Test
     fun `blank name flags error and does not save`() = runTest {
@@ -94,5 +99,30 @@ class NewStayViewModelTest {
         viewModel.onIntent(NewStayContract.NewStayIntent.ClearErrors)
 
         assertFalse(viewModel.currentState.nameError)
+    }
+
+    @Test
+    fun `editing keeps the id so the stay is replaced, not duplicated`() = runTest {
+        val saved = slot<PlanStayEntity>()
+        viewModel.effect.test {
+            save(id = "s1", name = "Novo nome")
+            awaitItem()
+        }
+
+        coVerify { repository.saveStay(capture(saved)) }
+        assertEquals("s1", saved.captured.id)
+        assertEquals("Novo nome", saved.captured.name)
+    }
+
+    @Test
+    fun `a new stay gets a generated id`() = runTest {
+        val saved = slot<PlanStayEntity>()
+        viewModel.effect.test {
+            save()
+            awaitItem()
+        }
+
+        coVerify { repository.saveStay(capture(saved)) }
+        assertTrue(saved.captured.id.isNotBlank())
     }
 }

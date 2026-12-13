@@ -238,4 +238,7 @@
     <string name="new_stay_save_error">No se pudo guardar el alojamiento. Inténtalo de nuevo.</string>
     <string name="plan_detail_stay_empty_value">—</string>
     <string name="new_activity_save_error">No se pudo guardar la actividad. Inténtalo de nuevo.</string>
+    <string name="edit_activity_title">Editar actividad</string>
+    <string name="edit_stay_title">Editar alojamiento</string>
+    <string name="edit_save_changes">Guardar cambios</string>
 </resources>

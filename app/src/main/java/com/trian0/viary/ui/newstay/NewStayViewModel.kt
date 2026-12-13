@@ -6,6 +6,7 @@ import com.trian0.viary.data.repositories.PlanRepository
 import com.trian0.viary.mvi.BaseViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class NewStayViewModel(
     private val repository: PlanRepository,
@@ -27,6 +28,7 @@ class NewStayViewModel(
         if (nameError) return
 
         val stay = PlanStayEntity(
+            id = intent.id ?: UUID.randomUUID().toString(),
             planId = intent.planId,
             name = intent.name.trim(),
             address = intent.address.trim().ifEmpty { null },

@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trian0.viary.R
+import com.trian0.viary.data.database.entities.PlanActivityEntity
 import com.trian0.viary.data.models.PlanActivityCategory
 import com.trian0.viary.ui.plandetail.formatTime
 import com.trian0.viary.ui.plandetail.icon
@@ -62,6 +63,7 @@ import com.trian0.viary.ui.theme.TravelType
 import com.trian0.viary.ui.theme.White
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 
 private const val DEFAULT_START_MINUTES = 9 * 60
@@ -74,6 +76,7 @@ fun NewActivitySheet(
     dayNumber: Int,
     dayLabel: String,
     onDismiss: () -> Unit,
+    activity: PlanActivityEntity? = null,
     viewModel: NewActivityViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -103,6 +106,7 @@ fun NewActivitySheet(
             planId = planId,
             dayNumber = dayNumber,
             dayLabel = dayLabel,
+            activity = activity,
             onSave = { viewModel.onIntent(it) },
             onClose = close,
         )
@@ -117,15 +121,18 @@ fun NewActivitySheetContent(
     dayLabel: String,
     onSave: (NewActivityContract.NewActivityIntent.Save) -> Unit,
     onClose: () -> Unit,
+    activity: PlanActivityEntity? = null,
 ) {
-    var category by rememberSaveable { mutableStateOf(PlanActivityCategory.SIGHTSEEING) }
-    var startMinutes by rememberSaveable { mutableIntStateOf(DEFAULT_START_MINUTES) }
-    var pickingTime by rememberSaveable { mutableStateOf(false) }
-    val place = rememberTextFieldState()
-    val duration = rememberTextFieldState()
-    val cost = rememberTextFieldState()
-    val notes = rememberTextFieldState()
     val locale = LocalLocale.current.platformLocale
+    var category by rememberSaveable { mutableStateOf(activity?.category ?: PlanActivityCategory.SIGHTSEEING) }
+    var startMinutes by rememberSaveable { mutableIntStateOf(activity?.startMinutes ?: DEFAULT_START_MINUTES) }
+    var pickingTime by rememberSaveable { mutableStateOf(false) }
+    val place = rememberTextFieldState(activity?.place.orEmpty())
+    val duration = rememberTextFieldState(activity?.durationMinutes?.let(::formatDuration).orEmpty())
+    val cost = rememberTextFieldState(
+        activity?.cost?.let { formatCostInput(it, if (DecimalFormatSymbols.getInstance(locale).decimalSeparator == '.') '.' else ',') }.orEmpty()
+    )
+    val notes = rememberTextFieldState(activity?.notes.orEmpty())
     val currency = remember(locale) { NumberFormat.getCurrencyInstance(locale).currency?.symbol }
 
     Column(
@@ -155,7 +162,7 @@ fun NewActivitySheetContent(
                 Text(dayLabel, style = TravelType.Meta, color = Travel.Muted)
                 Text(
                     modifier = Modifier.padding(top = 1.dp),
-                    text = stringResource(R.string.new_activity_title),
+                    text = stringResource(if (activity == null) R.string.new_activity_title else R.string.edit_activity_title),
                     style = TravelType.SheetTitle,
                     color = Travel.Ink,
                 )
@@ -243,11 +250,12 @@ fun NewActivitySheetContent(
                 .padding(top = 20.dp, bottom = 28.dp)
                 .navigationBarsPadding()
                 .testTag("new_activity_save"),
-            label = stringResource(R.string.new_activity_add, dayNumber),
+            label = if (activity == null) stringResource(R.string.new_activity_add, dayNumber) else stringResource(R.string.edit_save_changes),
             enabled = !state.isSaving,
             onClick = {
                 onSave(
                     NewActivityContract.NewActivityIntent.Save(
+                        id = activity?.id,
                         planId = planId,
                         dayNumber = dayNumber,
                         category = category,

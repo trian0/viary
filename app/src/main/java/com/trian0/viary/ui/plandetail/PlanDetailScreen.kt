@@ -408,9 +408,10 @@ private fun DayBadge(text: String) {
 
 @Composable
 private fun StayTab(state: PlanDetailContract.PlanDetailUiState, onDeleteStay: (String) -> Unit) {
-    val plan = state.plan ?: return
     var showNewStay by rememberSaveable { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<PlanStayEntity?>(null) }
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val editing = state.stays.firstOrNull { it.id == editingId }
 
     LazyColumn(
         modifier = Modifier.testTag("plan_detail_stays"),
@@ -424,7 +425,7 @@ private fun StayTab(state: PlanDetailContract.PlanDetailUiState, onDeleteStay: (
             }
         }
         items(state.stays, key = { it.id }) { stay ->
-            StayCard(stay, onDelete = { pendingDelete = stay })
+            StayCard(stay, onEdit = { editingId = stay.id }, onDelete = { pendingDelete = stay })
         }
         item {
             DashedActionButton(
@@ -436,7 +437,16 @@ private fun StayTab(state: PlanDetailContract.PlanDetailUiState, onDeleteStay: (
     }
 
     val planId = state.plan?.id
-    if (showNewStay && planId != null) NewStaySheet(planId = planId, onDismiss = { showNewStay = false })
+    if ((showNewStay || editing != null) && planId != null) {
+        NewStaySheet(
+            planId = planId,
+            stay = editing,
+            onDismiss = {
+                showNewStay = false
+                editingId = null
+            },
+        )
+    }
 
     pendingDelete?.let { stay ->
         AlertDialog(
@@ -459,12 +469,13 @@ private fun StayTab(state: PlanDetailContract.PlanDetailUiState, onDeleteStay: (
 }
 
 @Composable
-private fun StayCard(stay: PlanStayEntity, onDelete: () -> Unit) {
+private fun StayCard(stay: PlanStayEntity, onEdit: () -> Unit, onDelete: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(Travel.Field)
+            .clickable(onClickLabel = stringResource(R.string.edit_stay_title), onClick = onEdit)
             .padding(16.dp)
             .testTag("plan_stay"),
     ) {

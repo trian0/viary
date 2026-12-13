@@ -30,9 +30,10 @@ class NewActivityViewModelTest {
         duration: String = "1h 30m",
         cost: String = "80,50",
         notes: String = "  reserva 123 ",
+        id: String? = null,
     ) = viewModel.onIntent(
         NewActivityContract.NewActivityIntent.Save(
-            planId = "p1", dayNumber = 2, category = PlanActivityCategory.FOOD,
+            id = id, planId = "p1", dayNumber = 2, category = PlanActivityCategory.FOOD,
             place = place, startMinutes = 750, duration = duration, cost = cost, notes = notes,
         )
     )
@@ -116,5 +117,19 @@ class NewActivityViewModelTest {
         save()
 
         coVerify(exactly = 1) { repository.saveActivity(any()) }
+    }
+
+    @Test
+    fun `editing keeps the id so the activity is replaced, not duplicated`() = runTest {
+        val saved = slot<PlanActivityEntity>()
+        viewModel.effect.test {
+            save(id = "a1", place = "Outro lugar")
+            awaitItem()
+        }
+
+        coVerify { repository.saveActivity(capture(saved)) }
+        assertEquals("a1", saved.captured.id)
+        assertEquals("Outro lugar", saved.captured.place)
+        assertEquals(2, saved.captured.dayNumber)
     }
 }

@@ -99,7 +99,9 @@ fun PlanDayView(
     val money = remember(locale) { MoneyFormatter(locale) }
     var showNewActivity by rememberSaveable { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<PlanActivityEntity?>(null) }
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     val day = state.day
+    val editing = day?.activities?.firstOrNull { it.id == editingId }
     val plan = state.plan
 
     Box(modifier = Modifier.fillMaxSize().background(Travel.Background)) {
@@ -177,7 +179,7 @@ fun PlanDayView(
                     if (state.dayCost > 0) {
                         CostChip(stringResource(R.string.plan_day_estimated, money.format(state.dayCost)))
                     }
-                    Timeline(day.activities, money, onDelete = { pendingDelete = it })
+                    Timeline(day.activities, money, onEdit = { editingId = it.id }, onDelete = { pendingDelete = it })
                 }
             }
         }
@@ -194,14 +196,18 @@ fun PlanDayView(
         }
     }
 
-    if (showNewActivity && day != null && plan != null) {
+    if ((showNewActivity || editing != null) && day != null && plan != null) {
         val dayLabel = stringResource(R.string.plan_detail_day_number, day.number) +
             (day.date?.let { " · " + dateFormat.format(it) } ?: "")
         NewActivitySheet(
             planId = plan.id,
             dayNumber = day.number,
             dayLabel = dayLabel,
-            onDismiss = { showNewActivity = false },
+            activity = editing,
+            onDismiss = {
+                showNewActivity = false
+                editingId = null
+            },
         )
     }
 
@@ -279,7 +285,12 @@ private fun CostChip(text: String) {
 }
 
 @Composable
-private fun Timeline(activities: List<PlanActivityEntity>, money: MoneyFormatter, onDelete: (PlanActivityEntity) -> Unit) {
+private fun Timeline(
+    activities: List<PlanActivityEntity>,
+    money: MoneyFormatter,
+    onEdit: (PlanActivityEntity) -> Unit,
+    onDelete: (PlanActivityEntity) -> Unit,
+) {
     if (activities.isEmpty()) {
         Text(
             stringResource(R.string.plan_day_empty),
@@ -295,13 +306,13 @@ private fun Timeline(activities: List<PlanActivityEntity>, money: MoneyFormatter
     ) {
         items(activities, key = { it.id }) { activity ->
             if (activity !== activities.first()) Connector()
-            ActivityRow(activity, money, onDelete = { onDelete(activity) })
+            ActivityRow(activity, money, onEdit = { onEdit(activity) }, onDelete = { onDelete(activity) })
         }
     }
 }
 
 @Composable
-private fun ActivityRow(activity: PlanActivityEntity, money: MoneyFormatter, onDelete: () -> Unit) {
+private fun ActivityRow(activity: PlanActivityEntity, money: MoneyFormatter, onEdit: () -> Unit, onDelete: () -> Unit) {
     val (badgeBackground, badgeTint) = activity.category.badgeColors()
     val subtitle = listOfNotNull(
         stringResource(activity.category.labelRes()),
@@ -321,6 +332,7 @@ private fun ActivityRow(activity: PlanActivityEntity, money: MoneyFormatter, onD
                 .weight(1f)
                 .clip(RoundedCornerShape(20.dp))
                 .background(Travel.Field)
+                .clickable(onClickLabel = stringResource(R.string.edit_activity_title), onClick = onEdit)
                 .padding(start = 9.dp, top = 9.dp, end = 4.dp, bottom = 9.dp)
                 .testTag("plan_activity"),
             verticalAlignment = Alignment.CenterVertically,

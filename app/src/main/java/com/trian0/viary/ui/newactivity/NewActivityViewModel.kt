@@ -6,6 +6,7 @@ import com.trian0.viary.data.repositories.PlanRepository
 import com.trian0.viary.mvi.BaseViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class NewActivityViewModel(
     private val repository: PlanRepository,
@@ -32,6 +33,7 @@ class NewActivityViewModel(
         if (placeError || durationError || costError) return
 
         val activity = PlanActivityEntity(
+            id = intent.id ?: UUID.randomUUID().toString(),
             planId = intent.planId,
             dayNumber = intent.dayNumber,
             category = intent.category,

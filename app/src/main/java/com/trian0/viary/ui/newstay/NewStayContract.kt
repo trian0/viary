@@ -12,6 +12,7 @@ interface NewStayContract {
 
     sealed class NewStayIntent : MviInterfaces.UiIntent {
         data class Save(
+            val id: String?,
             val planId: String,
             val name: String,
             val address: String,

@@ -15,6 +15,7 @@ interface NewActivityContract {
 
     sealed class NewActivityIntent : MviInterfaces.UiIntent {
         data class Save(
+            val id: String?,
             val planId: String,
             val dayNumber: Int,
             val category: PlanActivityCategory,

@@ -238,4 +238,7 @@
     <string name="new_stay_save_error">Não foi possível salvar a hospedagem. Tente de novo.</string>
     <string name="plan_detail_stay_empty_value">—</string>
     <string name="new_activity_save_error">Não foi possível salvar a atividade. Tente de novo.</string>
+    <string name="edit_activity_title">Editar atividade</string>
+    <string name="edit_stay_title">Editar hospedagem</string>
+    <string name="edit_save_changes">Salvar alterações</string>
 </resources>

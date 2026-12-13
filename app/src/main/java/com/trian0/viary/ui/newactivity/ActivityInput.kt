@@ -29,3 +29,6 @@ fun parseCost(text: String): Double? {
     if ('.' in input && ',' in input) return null
     return input.replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 && it.isFinite() }
 }
+
+fun formatCostInput(cost: Double, decimalSeparator: Char): String =
+    java.math.BigDecimal.valueOf(cost).stripTrailingZeros().toPlainString().replace('.', decimalSeparator)

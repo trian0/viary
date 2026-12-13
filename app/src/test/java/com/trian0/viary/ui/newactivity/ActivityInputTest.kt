@@ -42,4 +42,12 @@ class ActivityInputTest {
         assertNull(parseCost("1.500,50"))
         assertNull(parseCost(""))
     }
+
+    @Test
+    fun `cost input is formatted back with the locale separator`() {
+        assertEquals("80,5", formatCostInput(80.5, ','))
+        assertEquals("150", formatCostInput(150.0, ','))
+        assertEquals("1234.25", formatCostInput(1234.25, '.'))
+        assertEquals(80.5, parseCost(formatCostInput(80.5, ',')))
+    }
 }

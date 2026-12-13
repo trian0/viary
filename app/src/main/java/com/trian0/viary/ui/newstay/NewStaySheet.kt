@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trian0.viary.R
+import com.trian0.viary.data.database.entities.PlanStayEntity
 import com.trian0.viary.ui.plandetail.formatTime
 import com.trian0.viary.ui.plans.components.FieldLabel
 import com.trian0.viary.ui.plans.components.PillDateField
@@ -60,6 +61,7 @@ private const val DEFAULT_CHECK_IN_MINUTES = 14 * 60
 fun NewStaySheet(
     planId: String,
     onDismiss: () -> Unit,
+    stay: PlanStayEntity? = null,
     viewModel: NewStayViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -87,6 +89,7 @@ fun NewStaySheet(
         NewStaySheetContent(
             state = uiState,
             planId = planId,
+            stay = stay,
             onSave = { viewModel.onIntent(it) },
             onClose = close,
         )
@@ -99,11 +102,12 @@ fun NewStaySheetContent(
     planId: String,
     onSave: (NewStayContract.NewStayIntent.Save) -> Unit,
     onClose: () -> Unit,
+    stay: PlanStayEntity? = null,
 ) {
-    val name = rememberTextFieldState()
-    val address = rememberTextFieldState()
-    val confirmation = rememberTextFieldState()
-    var checkIn by rememberSaveable { mutableStateOf<Int?>(null) }
+    val name = rememberTextFieldState(stay?.name.orEmpty())
+    val address = rememberTextFieldState(stay?.address.orEmpty())
+    val confirmation = rememberTextFieldState(stay?.confirmation.orEmpty())
+    var checkIn by rememberSaveable { mutableStateOf(stay?.checkInMinutes) }
     var pickingTime by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -133,7 +137,7 @@ fun NewStaySheetContent(
                 Text(stringResource(R.string.plan_detail_tab_stay), style = TravelType.Meta, color = Travel.Muted)
                 Text(
                     modifier = Modifier.padding(top = 1.dp),
-                    text = stringResource(R.string.new_stay_title),
+                    text = stringResource(if (stay == null) R.string.new_stay_title else R.string.edit_stay_title),
                     style = TravelType.SheetTitle,
                     color = Travel.Ink,
                 )
@@ -201,11 +205,12 @@ fun NewStaySheetContent(
                 .padding(top = 20.dp, bottom = 28.dp)
                 .navigationBarsPadding()
                 .testTag("new_stay_save"),
-            label = stringResource(R.string.new_stay_save),
+            label = stringResource(if (stay == null) R.string.new_stay_save else R.string.edit_save_changes),
             enabled = !state.isSaving,
             onClick = {
                 onSave(
                     NewStayContract.NewStayIntent.Save(
+                        id = stay?.id,
                         planId = planId,
                         name = name.text.toString(),
                         address = address.text.toString(),
