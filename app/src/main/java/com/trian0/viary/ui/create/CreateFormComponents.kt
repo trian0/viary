@@ -74,7 +74,6 @@ fun CoverPhotoButton(
     }
     val image: Any? = pickedUri ?: currentImagePath?.let { File(it) }
     val shape = RoundedCornerShape(30.dp)
-    val dashColor = Color(0xFFB9C6CA)
 
     Box(
         modifier = modifier
@@ -83,7 +82,7 @@ fun CoverPhotoButton(
             .clip(shape)
             .background(White)
             .clickable(role = Role.Button) { launcher.launch("image/*") }
-            .then(if (image == null) Modifier.dashedBorder(dashColor) else Modifier),
+            .then(if (image == null) Modifier.dashedBorder(Travel.Dash) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         if (image != null) {

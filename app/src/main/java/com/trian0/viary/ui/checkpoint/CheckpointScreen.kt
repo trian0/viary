@@ -76,7 +76,6 @@ private const val BUDGET_MAX_LENGTH = 15
 private val MapHeight = 250.dp
 private val SheetTop = 214.dp
 private val LiveBlue = Color(0xFF0095D0)
-private val ChipBorder = Color(0xFFCBD5D8)
 
 @Composable
 fun CheckpointScreen(
@@ -395,7 +394,7 @@ private fun CheckpointHeader(viaryName: String) {
             modifier = Modifier
                 .padding(start = 12.dp)
                 .height(30.dp)
-                .border(BorderStroke(1.dp, ChipBorder), CircleShape)
+                .border(BorderStroke(1.dp, Travel.Outline), CircleShape)
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),

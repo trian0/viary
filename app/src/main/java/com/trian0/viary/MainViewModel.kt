@@ -43,6 +43,8 @@ class MainViewModel(
     val navState: StateFlow<SplashNavState> = _navState.asStateFlow()
     var hasViaryInProgress by mutableStateOf(false)
         private set
+    var isViaryStateLoaded by mutableStateOf(false)
+        private set
     private val _currencyData = MutableStateFlow(Country())
     val country: StateFlow<Country> = _currencyData.asStateFlow()
 
@@ -63,6 +65,7 @@ class MainViewModel(
         viewModelScope.launch {
             repository.viaryInProgress.collect { viary ->
                 hasViaryInProgress = viary != null
+                isViaryStateLoaded = true
             }
         }
     }
@@ -96,7 +99,7 @@ class MainViewModel(
                         .build()
                 ).execute()
 
-                val body = response.body?.string() ?: return@launch
+                val body = response.body?.string() ?: error("Resposta vazia do servico de moeda")
                 val json = JSONObject(body)
 
                 val currency = json.getString("currency")

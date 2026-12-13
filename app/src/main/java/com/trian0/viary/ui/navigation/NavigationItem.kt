@@ -33,4 +33,9 @@ sealed class NavigationItem(
     object PlanDetail : NavigationItem("plan_detail/{planId}", Icons.Outlined.CalendarMonth) {
         fun route(planId: String) = "plan_detail/$planId"
     }
+
+    companion object {
+        fun primaryAction(hasViaryInProgress: Boolean): NavigationItem =
+            if (hasViaryInProgress) Checkpoint else Create
+    }
 }

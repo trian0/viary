@@ -29,7 +29,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -47,15 +46,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.trian0.viary.R
 import com.trian0.viary.data.models.Checkpoint
-import com.trian0.viary.ui.theme.Primary10
-import com.trian0.viary.ui.theme.Primary30
-import com.trian0.viary.ui.theme.Secondary90
 import com.trian0.viary.ui.plans.components.FieldLabel
 import com.trian0.viary.ui.theme.Travel
 import com.trian0.viary.ui.theme.TravelType
@@ -74,8 +69,6 @@ fun CapturedMomentsRow(
         uri?.let { onAddImage(it) }
     }
 
-    val dashColor = Color(0xFFB9C6CA)
-
     Column(modifier = modifier.fillMaxWidth()) {
         FieldLabel(text = stringResource(R.string.checkpoint_moment_label))
 
@@ -89,7 +82,7 @@ fun CapturedMomentsRow(
                         .clickable(role = Role.Button) { launcher.launch("image/*") }
                         .drawBehind {
                             drawRoundRect(
-                                color = dashColor,
+                                color = Travel.Dash,
                                 cornerRadius = CornerRadius(22.dp.toPx()),
                                 style = Stroke(
                                     width = 1.5.dp.toPx(),

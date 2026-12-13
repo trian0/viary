@@ -33,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -212,7 +211,6 @@ fun TravelPrimaryButton(
 
 @Composable
 fun DashedActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val color = Color(0xFFB9C6CA)
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -222,7 +220,7 @@ fun DashedActionButton(label: String, onClick: () -> Unit, modifier: Modifier = 
             .clickable(role = Role.Button, onClick = onClick)
             .drawBehind {
                 drawRoundRect(
-                    color = color,
+                    color = Travel.Dash,
                     cornerRadius = CornerRadius(size.height / 2),
                     style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))),
                 )

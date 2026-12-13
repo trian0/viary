@@ -68,7 +68,6 @@ import org.koin.core.parameter.parametersOf
 import java.text.SimpleDateFormat
 
 private val DisabledIcon = Color(0xFF9AA8AD)
-private val ConnectorColor = Color(0xFFB9C6CA)
 
 @Composable
 fun PlanDayScreen(
@@ -367,7 +366,7 @@ private fun Connector() {
         Spacer(Modifier.width(42.dp + 10.dp + 18.dp))
         Canvas(modifier = Modifier.width(2.dp).fillMaxSize()) {
             drawLine(
-                color = ConnectorColor,
+                color = Travel.Dash,
                 start = Offset(size.width / 2, 0f),
                 end = Offset(size.width / 2, size.height),
                 strokeWidth = size.width,

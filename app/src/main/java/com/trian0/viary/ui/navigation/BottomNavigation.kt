@@ -27,7 +27,7 @@ fun BottomNavigation(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val actionItem = if (viewModel.hasViaryInProgress) NavigationItem.Checkpoint else NavigationItem.Create
+    val actionItem = NavigationItem.primaryAction(viewModel.hasViaryInProgress)
     val items = remember(actionItem) {
         listOf(
             NavigationItem.Home,

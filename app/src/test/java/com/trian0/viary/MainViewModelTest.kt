@@ -124,6 +124,20 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `isViaryStateLoaded - fica true depois da primeira leitura do banco`() = runTest {
+        every { repository.viaryInProgress } returns flowOf(null)
+        viewModel = MainViewModel(repository, httpClient, introStore, mainDispatcherRule.testDispatcher)
+
+        viewModel.navState.test {
+            awaitItem()
+            awaitItem()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        assertTrue(viewModel.isViaryStateLoaded)
+    }
+
+    @Test
     fun `showIntro - true na primeira execucao sem dados`() = runTest {
         every { introStore.hasSeenIntro() } returns false
         coEvery { repository.getTotalViary() } returns 0

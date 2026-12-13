@@ -20,6 +20,8 @@ object Travel {
     val Peach = Color(0xFFFFE9DF)
     val PeachText = Color(0xFF8A2A06)
     val Divider = Color(0xFFE1E8EA)
+    val Outline = Color(0xFFCBD5D8)
+    val Dash = Color(0xFFB9C6CA)
 }
 
 object TravelType {
