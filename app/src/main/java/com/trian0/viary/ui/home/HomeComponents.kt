@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,6 +21,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Luggage
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.rounded.Add
@@ -49,6 +53,7 @@ import com.trian0.viary.R
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.ui.components.ShimmerEffect
 import com.trian0.viary.ui.plans.components.GlassButton
+import com.trian0.viary.ui.splash.IntroIllustration
 import com.trian0.viary.ui.theme.Travel
 import com.trian0.viary.ui.theme.TravelType
 import com.trian0.viary.ui.theme.White
@@ -339,6 +344,153 @@ fun NewViaryRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
             )
         }
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Travel.Ink, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+fun HomeEmptyState(onStart: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        SectionHeader(title = stringResource(R.string.home_empty_title))
+        EmptyTripHero(onStart = onStart, modifier = Modifier.padding(top = 14.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max)
+                .padding(top = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            HomeTip(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                icon = Icons.Outlined.Route,
+                iconBackground = Travel.Info,
+                iconTint = Travel.Ink,
+                label = stringResource(R.string.home_empty_tip_km),
+            )
+            HomeTip(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                icon = Icons.Outlined.Payments,
+                iconBackground = Travel.Peach,
+                iconTint = Travel.PeachText,
+                label = stringResource(R.string.home_empty_tip_spend),
+            )
+            HomeTip(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                icon = Icons.Outlined.PhotoCamera,
+                iconBackground = Travel.Info,
+                iconTint = Travel.Ink,
+                label = stringResource(R.string.home_empty_tip_photos),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyTripHero(onStart: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(32.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(330.dp)
+            .shadow(18.dp, shape, ambientColor = Travel.Ink.copy(alpha = 0.22f), spotColor = Travel.Ink.copy(alpha = 0.22f))
+            .clip(shape)
+            .background(Travel.Ink)
+            .testTag("home_empty_hero"),
+    ) {
+        IntroIllustration(background = Travel.Ink)
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(14.dp)
+                .height(32.dp)
+                .clip(CircleShape)
+                .background(Travel.Ink.copy(alpha = 0.35f))
+                .border(BorderStroke(1.dp, White.copy(alpha = 0.35f)), CircleShape)
+                .padding(horizontal = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(Travel.Accent)
+            )
+            Text(text = stringResource(R.string.home_empty_badge), style = TravelType.MetaStrong, color = White)
+        }
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 18.dp, end = 18.dp, bottom = 84.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.home_empty_headline),
+                style = TravelType.CardTitle.copy(fontSize = 25.sp),
+                color = White,
+            )
+            Text(
+                modifier = Modifier.padding(top = 8.dp),
+                text = stringResource(R.string.home_empty_body),
+                style = TravelType.Subtitle.copy(fontSize = 14.sp),
+                color = White.copy(alpha = 0.88f),
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(12.dp)
+                .fillMaxWidth()
+                .height(60.dp)
+                .clip(CircleShape)
+                .background(Travel.Ink.copy(alpha = 0.5f))
+                .border(BorderStroke(1.dp, White.copy(alpha = 0.35f)), CircleShape)
+                .clickable(role = Role.Button, onClick = onStart)
+                .testTag("home_empty_start"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text = stringResource(R.string.home_screen_cta_button), style = TravelType.Button, color = White)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 6.dp)
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(Travel.Accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Add, contentDescription = null, tint = White, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeTip(
+    icon: ImageVector,
+    iconBackground: Color,
+    iconTint: Color,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(Travel.Surface)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(iconBackground),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(17.dp))
+        }
+        Text(text = label, style = TravelType.MetaStrong, color = Travel.Ink)
     }
 }
 

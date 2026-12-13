@@ -43,6 +43,13 @@
     <string name="home_welcome">Welcome to Viary</string>
     <string name="home_last_trip_section">Your last trip</string>
     <string name="home_see_all">See all</string>
+    <string name="home_empty_title">Your first trip starts here</string>
+    <string name="home_empty_badge">No trips yet</string>
+    <string name="home_empty_headline">Plan your first road trip</string>
+    <string name="home_empty_body">Document the miles, capture the moments — your journal fills up as you drive.</string>
+    <string name="home_empty_tip_km">Track every kilometer</string>
+    <string name="home_empty_tip_spend">Log spending per stop</string>
+    <string name="home_empty_tip_photos">Save photos of each moment</string>
     <!-- Home Screen -->
 
     <!-- Viary Details Screen -->

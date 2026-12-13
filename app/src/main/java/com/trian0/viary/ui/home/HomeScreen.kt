@@ -161,6 +161,12 @@ private fun HomeOverview(
     val dateFormat = remember(locale) { DateFormat.getDateInstance(DateFormat.MEDIUM, locale) }
 
     HomeHeader()
+
+    if (totalViary == 0 && lastCompletedViary == null) {
+        HomeEmptyState(onStart = onNavigateCreate, modifier = Modifier.padding(top = 20.dp))
+        return
+    }
+
     HomeStatsRow(
         totalViary = totalViary,
         greaterDistance = greaterDistance,

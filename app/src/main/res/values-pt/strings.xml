@@ -39,6 +39,13 @@
     <string name="home_welcome">Bem-vindo ao Viary</string>
     <string name="home_last_trip_section">Sua última viagem</string>
     <string name="home_see_all">Ver tudo</string>
+    <string name="home_empty_title">Sua primeira viagem começa aqui</string>
+    <string name="home_empty_badge">Nenhuma viagem ainda</string>
+    <string name="home_empty_headline">Planeje sua primeira viagem de carro</string>
+    <string name="home_empty_body">Registre os quilômetros, capture os momentos — seu diário se preenche conforme você dirige.</string>
+    <string name="home_empty_tip_km">Acompanhe cada quilômetro</string>
+    <string name="home_empty_tip_spend">Registre gastos por parada</string>
+    <string name="home_empty_tip_photos">Salve fotos de cada momento</string>
     <!-- Home Screen -->
 
     <!-- Viary Details Screen -->
