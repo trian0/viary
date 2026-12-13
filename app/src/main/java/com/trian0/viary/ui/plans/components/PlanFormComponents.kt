@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.maxLength
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,12 +65,18 @@ fun PillTextField(
     placeholder: String,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
+    outlined: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     maxLength: Int = FIELD_MAX_LENGTH,
     prefix: String? = null,
+    leadingIcon: ImageVector? = null,
+    outputTransformation: OutputTransformation? = null,
 ) {
-    PillContainer(modifier = modifier, isError = isError, horizontalPadding = 20.dp) {
+    PillContainer(modifier = modifier, isError = isError, outlined = outlined, horizontalPadding = 20.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            leadingIcon?.let {
+                Icon(it, contentDescription = null, tint = Travel.Ink, modifier = Modifier.size(19.dp))
+            }
             prefix?.let {
                 Text(it, style = TravelType.FieldText.copy(fontWeight = FontWeight.SemiBold), color = Travel.Ink)
             }
@@ -80,6 +88,7 @@ fun PillTextField(
                 cursorBrush = SolidColor(Travel.Ink),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 inputTransformation = InputTransformation.maxLength(maxLength),
+                outputTransformation = outputTransformation,
                 decorator = { innerTextField ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (state.text.isEmpty()) {
@@ -124,15 +133,21 @@ private fun PillContainer(
     modifier: Modifier,
     isError: Boolean,
     horizontalPadding: Dp,
+    outlined: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val border = when {
+        isError -> Modifier.border(1.5.dp, BudgetExceeded, CircleShape)
+        outlined -> Modifier.border(1.dp, Travel.Divider, CircleShape)
+        else -> Modifier
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(if (outlined) 54.dp else 52.dp)
             .clip(CircleShape)
-            .background(Travel.Field)
-            .then(if (isError) Modifier.border(1.5.dp, BudgetExceeded, CircleShape) else Modifier)
+            .background(if (outlined) White else Travel.Field)
+            .then(border)
             .padding(horizontal = horizontalPadding),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -162,6 +177,7 @@ fun TravelPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    isLoading: Boolean = false,
 ) {
     val shape = CircleShape
     Row(
@@ -171,7 +187,7 @@ fun TravelPrimaryButton(
             .shadow(14.dp, shape, ambientColor = Travel.Ink.copy(alpha = 0.22f), spotColor = Travel.Ink.copy(alpha = 0.22f))
             .clip(shape)
             .background(Travel.Ink)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled && !isLoading, role = Role.Button, onClick = onClick)
             .padding(start = 28.dp, end = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -184,7 +200,11 @@ fun TravelPrimaryButton(
                 .background(Travel.Accent),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = White, modifier = Modifier.size(20.dp))
+            if (isLoading) {
+                CircularProgressIndicator(color = White, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
+            } else {
+                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = White, modifier = Modifier.size(20.dp))
+            }
         }
     }
 }

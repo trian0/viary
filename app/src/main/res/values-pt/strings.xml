@@ -64,18 +64,18 @@
     <string name="create_screen_image_picker_subtitle">Toque para escolher a vibe da viagem</string>
     <string name="create_screen_image_picker_selected_title">Nova Capa</string>
     <string name="create_screen_image_picker_selected_subtitle">Registrando sua aventura atual</string>
-    <string name="create_screen_name_label">NOME DA VIARY</string>
+    <string name="create_screen_name_label">Nome da Viary</string>
     <string name="create_screen_name_placeholder">Que nome você dá a essa viagem?</string>
-    <string name="create_screen_origin_name_label">ORIGEM</string>
+    <string name="create_screen_origin_name_label">Origem</string>
     <string name="create_screen_origin_name_placeholder">Onde você está começando?</string>
-    <string name="create_screen_climate_title">Vibe da Viary</string>
-    <string name="create_screen_climate_subtitle">Como a jornada está começando?</string>
-    <string name="create_screen_climate_sunny">SOL</string>
-    <string name="create_screen_climate_cloudy">NUBLADO</string>
-    <string name="create_screen_climate_rainy">CHUVA</string>
-    <string name="create_screen_climate_chill">FELIZ</string>
-    <string name="create_screen_budget_label">ORÇAMENTO INICIAL</string>
+    <string name="create_screen_climate_title">Clima</string>
+    <string name="create_screen_climate_sunny">Sol</string>
+    <string name="create_screen_climate_cloudy">Nublado</string>
+    <string name="create_screen_climate_rainy">Chuva</string>
+    <string name="create_screen_climate_chill">Frio</string>
+    <string name="create_screen_budget_label">Orçamento inicial</string>
     <string name="create_screen_start_viary_button">Começar Sua Viary</string>
+    <string name="create_screen_close">Fechar</string>
     <string name="create_screen_trip_started_message">Viagem iniciada com sucesso!</string>
 
     <string name="dialog_success_create_screen_title">Viary iniciada!</string>

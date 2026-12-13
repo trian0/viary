@@ -31,12 +31,14 @@ private val screensWithoutBottomBar = setOf(
     NavigationItem.ViaryDetails.route,
     NavigationItem.PlanDetail.route,
     NavigationItem.PlanDay.route,
+    NavigationItem.Create.route,
 )
 
 private val travelStyledScreens = setOf(
     NavigationItem.Plans.route,
     NavigationItem.PlanDetail.route,
     NavigationItem.PlanDay.route,
+    NavigationItem.Create.route,
 )
 
 @Composable

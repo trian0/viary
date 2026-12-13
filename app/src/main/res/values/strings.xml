@@ -66,18 +66,18 @@
     <string name="create_screen_image_picker_subtitle">Tap to select your road trip vibe</string>
     <string name="create_screen_image_picker_selected_title">New Cover</string>
     <string name="create_screen_image_picker_selected_subtitle">Logging your current adventure</string>
-    <string name="create_screen_name_label">VIARY NAME</string>
+    <string name="create_screen_name_label">Viary name</string>
     <string name="create_screen_name_placeholder">What name would you give this trip?</string>
-    <string name="create_screen_origin_name_label">ORIGIN</string>
+    <string name="create_screen_origin_name_label">Origin</string>
     <string name="create_screen_origin_name_placeholder">Where are you starting?</string>
-    <string name="create_screen_climate_title">Viary Vibe</string>
-    <string name="create_screen_climate_subtitle">How\'s the journey starting?</string>
-    <string name="create_screen_climate_sunny">SUNNY</string>
-    <string name="create_screen_climate_cloudy">CLOUDY</string>
-    <string name="create_screen_climate_rainy">RAINY</string>
-    <string name="create_screen_climate_chill">CHILL</string>
-    <string name="create_screen_budget_label">STARTING BUDGET</string>
+    <string name="create_screen_climate_title">Weather</string>
+    <string name="create_screen_climate_sunny">Sunny</string>
+    <string name="create_screen_climate_cloudy">Cloudy</string>
+    <string name="create_screen_climate_rainy">Rainy</string>
+    <string name="create_screen_climate_chill">Cold</string>
+    <string name="create_screen_budget_label">Starting budget</string>
     <string name="create_screen_start_viary_button">Start Your Viary</string>
+    <string name="create_screen_close">Close</string>
     <string name="create_screen_trip_started_message">Trip started successfully!</string>
 
     <string name="dialog_success_create_screen_title">Viary begun!</string>
