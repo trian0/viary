@@ -45,6 +45,7 @@ private val travelStyledScreens = setOf(
     NavigationItem.Create.route,
     NavigationItem.CreateFromPlan.route,
     NavigationItem.Checkpoint.route,
+    NavigationItem.ViaryDetails.route,
 )
 
 @Composable
@@ -58,7 +59,8 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
     RequestNotificationPermission()
 
     val showBottomBar = currentRoute !in screensWithoutBottomBar
-    val isFullBleed = currentRoute == NavigationItem.Splash.route || currentRoute == NavigationItem.Checkpoint.route
+    val isFullBleed = currentRoute == NavigationItem.Splash.route || currentRoute == NavigationItem.Checkpoint.route ||
+        currentRoute == NavigationItem.ViaryDetails.route
     val screenBackground = if (currentRoute in travelStyledScreens) Travel.Background else Tertiary90.copy(alpha = 0.3f)
     Scaffold(
         modifier = Modifier.semantics { testTagsAsResourceId = true },

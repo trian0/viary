@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mapbox.geojson.Point
@@ -45,6 +46,9 @@ import com.mapbox.maps.Style
 import com.mapbox.maps.extension.style.layers.properties.generated.LineCap
 import com.mapbox.maps.extension.style.layers.properties.generated.LineJoin
 import com.mapbox.maps.plugin.animation.camera
+import com.mapbox.maps.plugin.attribution.attribution
+import com.mapbox.maps.plugin.logo.logo
+import com.mapbox.maps.plugin.scalebar.scalebar
 import com.mapbox.maps.plugin.annotation.annotations
 import com.mapbox.maps.plugin.annotation.generated.CircleAnnotationManager
 import com.mapbox.maps.plugin.annotation.generated.CircleAnnotationOptions
@@ -70,6 +74,7 @@ private const val MAP_STYLE = Style.MAPBOX_STREETS
 private const val SINGLE_POINT_ZOOM = 13.0
 private const val EMPTY_MAP_ZOOM = 5.0
 private const val MAP_PADDING = 80.0
+private val CREDITS_GAP = 4.dp
 private const val MARKER_RADIUS = 10.0
 private const val ROUTE_WIDTH = 4.0
 
@@ -86,17 +91,19 @@ private data class MarkerSelection(val marker: MapMarker, val anchorPx: Offset)
 private fun GeoPoint.toPoint(): Point = Point.fromLngLat(longitude, latitude)
 
 @Composable
-fun ViaryMap(viary: Viary, checkpoints: List<Checkpoint>, route: List<GeoPoint>) {
+fun ViaryMap(
+    viary: Viary,
+    checkpoints: List<Checkpoint>,
+    route: List<GeoPoint>,
+    modifier: Modifier = Modifier,
+    topInset: Dp = 0.dp,
+    bottomInset: Dp = 0.dp,
+) {
     if (ViaryApplication.isMapAvailable) {
-        ViaryMapContent(viary, checkpoints, route)
+        ViaryMapContent(viary, checkpoints, route, modifier, topInset, bottomInset)
     } else {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .height(220.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+            modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -110,8 +117,18 @@ fun ViaryMap(viary: Viary, checkpoints: List<Checkpoint>, route: List<GeoPoint>)
 
 @OptIn(MapboxDelicateApi::class)
 @Composable
-private fun ViaryMapContent(viary: Viary, checkpoints: List<Checkpoint>, route: List<GeoPoint>) {
+private fun ViaryMapContent(
+    viary: Viary,
+    checkpoints: List<Checkpoint>,
+    route: List<GeoPoint>,
+    modifier: Modifier,
+    topInset: Dp,
+    bottomInset: Dp,
+) {
     val context = LocalContext.current
+    val density = LocalDensity.current
+    val topInsetPx = with(density) { topInset.toPx().toDouble() }
+    val bottomInsetPx = with(density) { bottomInset.toPx().toDouble() }
     val originName = viary.origin.ifEmpty {
         stringResource(R.string.viary_details_screen_departure_point)
     }
@@ -145,6 +162,10 @@ private fun ViaryMapContent(viary: Viary, checkpoints: List<Checkpoint>, route: 
                 doubleTouchToZoomOutEnabled = false
                 quickZoomEnabled = false
             }
+            scalebar.updateSettings { enabled = false }
+            val creditsMargin = bottomInsetPx.toFloat() + with(density) { CREDITS_GAP.toPx() }
+            logo.updateSettings { marginBottom = creditsMargin }
+            attribution.updateSettings { marginBottom = creditsMargin }
         }
     }
 
@@ -216,7 +237,12 @@ private fun ViaryMapContent(viary: Viary, checkpoints: List<Checkpoint>, route: 
                 points.size >= 2 -> mapView.mapboxMap.cameraForCoordinates(
                     points,
                     CameraOptions.Builder().build(),
-                    EdgeInsets(MAP_PADDING, MAP_PADDING, MAP_PADDING, MAP_PADDING),
+                    EdgeInsets(
+                        MAP_PADDING + topInsetPx,
+                        MAP_PADDING,
+                        MAP_PADDING + bottomInsetPx,
+                        MAP_PADDING,
+                    ),
                     null,
                     null
                 )
@@ -232,13 +258,7 @@ private fun ViaryMapContent(viary: Viary, checkpoints: List<Checkpoint>, route: 
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .height(220.dp)
-            .clip(RoundedCornerShape(16.dp))
-    ) {
+    Box(modifier = modifier) {
         AndroidView(
             factory = { mapView },
             modifier = Modifier.fillMaxSize()

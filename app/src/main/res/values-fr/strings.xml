@@ -51,16 +51,18 @@
     <!-- Viary Details Screen -->
     <string name="viary_details_screen_back_button">Retour</string>
     <string name="viary_details_screen_not_found">Voyage introuvable</string>
-    <string name="viary_details_screen_completed_label">VOYAGE TERMINÉ</string>
     <string name="viary_details_screen_origin_prefix">De %s</string>
     <string name="viary_details_screen_destination_default">Destination Finale</string>
     <string name="viary_details_screen_map_unavailable">Carte indisponible sur cet appareil</string>
-    <string name="viary_details_screen_total_distance">Distance Totale</string>
-    <string name="viary_details_screen_budget_spent">Budget Dépensé</string>
-    <string name="viary_details_screen_trip_duration">Durée du Voyage</string>
     <string name="viary_details_screen_checkpoints_log">Journal des Checkpoints</string>
     <string name="viary_details_screen_departure_point">Point de Départ</string>
     <string name="viary_details_screen_gallery_title">Galerie du Voyage</string>
+    <string name="viary_details_stat_distance">Distance</string>
+    <string name="viary_details_stat_spent">Dépensé</string>
+    <string name="viary_details_stat_duration">Durée</string>
+    <string name="viary_details_checkpoint_kicker">Checkpoint %1$d</string>
+    <string name="viary_details_time">Heure</string>
+    <string name="viary_details_spent_here">Dépensé ici</string>
     <!-- Viary Details Screen -->
 
     <!-- Historical Screen -->
