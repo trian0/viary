@@ -64,6 +64,9 @@ fun AppNavigation(
                 },
                 onNavigateHistorical = {
                     navController.navigate(NavigationItem.Historical.route)
+                },
+                onNavigateViaryDetails = { viaryId ->
+                    navController.navigate(NavigationItem.ViaryDetails.route(viaryId))
                 }
             )
         }

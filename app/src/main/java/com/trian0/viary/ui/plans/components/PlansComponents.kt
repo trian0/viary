@@ -200,7 +200,7 @@ private fun PlanProgress(planned: Int, total: Int, modifier: Modifier = Modifier
 }
 
 @Composable
-fun GlassButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun GlassButton(label: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -208,7 +208,7 @@ fun GlassButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifie
             .clip(CircleShape)
             .background(Travel.Ink.copy(alpha = 0.45f))
             .border(BorderStroke(1.dp, White.copy(alpha = 0.35f)), CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = label, style = TravelType.GlassButton, color = White)

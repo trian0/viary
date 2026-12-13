@@ -11,8 +11,6 @@
     <!-- Main Screen -->
 
     <!-- Home Screen -->
-    <string name="home_screen_title">PANEL DEL DIARIO</string>
-    <string name="home_screen_subtitle">Tus aventuras, perfectamente archivadas.</string>
     <string name="home_screen_viary_in_progress_title">En Progreso</string>
     <string name="home_screen_total_viary_title">Viajes</string>
     <string name="home_screen_greater_distance_title">Mayor Distancia</string>
@@ -28,11 +26,8 @@
 
     <string name="dialog_error_finish_home_screen_subtitle">Error al finalizar el viaje.</string>
     <string name="dialog_error_init_home_screen_subtitle">Error al cargar la información.</string>
-    <string name="home_screen_cta_title">PRÓXIMA AVENTURA</string>
     <string name="home_screen_cta_subtitle">¿Listo para volver a la carretera?</string>
     <string name="home_screen_cta_button">Iniciar Nueva Viary</string>
-    <string name="home_screen_last_trip_title">ÚLTIMO VIAJE</string>
-    <string name="home_screen_see_history_button">Ver Historial</string>
     <string name="home_screen_ad_label">ANUNCIO</string>
     <string name="home_greeting">Hola, viajero</string>
     <string name="home_welcome">Te damos la bienvenida a Viary</string>

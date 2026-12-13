@@ -12,8 +12,6 @@
     <!-- Main Screen -->
 
     <!-- Home Screen -->
-    <string name="home_screen_title">JOURNAL DASHBOARD</string>
-    <string name="home_screen_subtitle">Your wanderlust, neatly archived.</string>
     <string name="home_screen_viary_in_progress_title">In Progress</string>
     <string name="home_screen_total_viary_title">Trips</string>
     <string name="home_screen_greater_distance_title">Greater Distance</string>
@@ -22,6 +20,8 @@
     <string name="home_screen_add_checkpoint_button">Add Checkpoint</string>
     <string name="home_screen_end_viary_button">End Viary</string>
     <string name="home_screen_distance" translatable="false">%.1f km</string>
+    <string name="home_screen_distance_value" translatable="false">%.1f</string>
+    <string name="home_screen_distance_unit" translatable="false">km</string>
     <string name="home_screen_checkpoints">Checkpoints</string>
     <string name="home_screen_stops_number">%.1s Stops</string>
     <string name="home_screen_photos_number">%.1s Photos</string>
@@ -30,11 +30,8 @@
 
     <string name="dialog_error_finish_home_screen_subtitle">Error finishing viary.</string>
     <string name="dialog_error_init_home_screen_subtitle">Error loading information.</string>
-    <string name="home_screen_cta_title">NEXT ADVENTURE</string>
     <string name="home_screen_cta_subtitle">Ready to hit the road again?</string>
     <string name="home_screen_cta_button">Start New Viary</string>
-    <string name="home_screen_last_trip_title">LAST TRIP</string>
-    <string name="home_screen_see_history_button">See History</string>
     <string name="home_screen_ad_label">AD</string>
     <string name="home_greeting">Hello, traveler</string>
     <string name="home_welcome">Welcome to Viary</string>

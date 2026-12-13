@@ -16,3 +16,5 @@
 - `connectedDebugAndroidTest` desinstala o app do emulador ao terminar: some o banco (planos de teste) e a permissão de localização. Antes de testar à mão depois de rodar os testes instrumentados, conceda a permissão (`adb shell pm grant ... ACCESS_FINE_LOCATION`) e recrie os dados. Reinstalar com `installDebug` também pode revogar a permissão.
 - `adb shell input tap` em campos de texto de formulário: depois do primeiro `input text` o teclado desloca o layout e os toques seguintes acertam o mesmo campo. Use `adb shell input keyevent 61` (Tab) entre os campos, ou feche o teclado com `keyevent 4` antes de tocar no próximo.
 - `CreateViewModel` lê o `planId` do `SavedStateHandle` (argumento de navegação), então não precisa de parâmetro do Koin; a rota `create` continua sem argumento e o ViewModel não preenche nada.
+
+- Antes de reescrever ou mudar o visual de um componente exportado (ex.: `HomeScreenSkeleton`), busque os usos com grep. O Histórico usava o skeleton da Home e passou a mostrar o layout da Home ao carregar. Componente de uma tela que outra tela reaproveita deve ser duplicado ou parametrizado antes de mudar.

@@ -2,6 +2,7 @@ package com.trian0.viary.ui.historical
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,11 +31,11 @@ import com.trian0.viary.R
 import com.trian0.viary.data.models.Checkpoint
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.ui.components.CompletedViaryItem
-import com.trian0.viary.ui.home.HomeScreenSkeleton
+import com.trian0.viary.ui.components.ShimmerEffect
 import com.trian0.viary.ui.theme.Primary50
 import kotlinx.coroutines.flow.flowOf
 import org.koin.androidx.compose.koinViewModel
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.Date
 
 @Composable
@@ -64,7 +65,7 @@ fun HistoricalScreenView(
     val lastIndex = if (loadState.append.endOfPaginationReached) lazyViary.itemCount - 1 else -1
 
     val locale = LocalLocale.current.platformLocale
-    val dateFormat = remember(locale) { SimpleDateFormat("MMM dd, yyyy", locale) }
+    val dateFormat = remember(locale) { DateFormat.getDateInstance(DateFormat.MEDIUM, locale) }
 
     LazyColumn(
         modifier = Modifier
@@ -94,7 +95,7 @@ fun HistoricalScreenView(
         }
 
         when {
-            isRefreshing -> item(contentType = "skeleton") { HomeScreenSkeleton() }
+            isRefreshing -> item(contentType = "skeleton") { HistoricalSkeleton() }
 
             isEmpty -> item(contentType = "empty") {
                 Text(
@@ -134,6 +135,12 @@ fun HistoricalScreenView(
             }
         }
     }
+}
+
+@Composable
+private fun HistoricalSkeleton() {
+    ShimmerEffect(modifier = Modifier.fillMaxWidth().height(380.dp))
+    ShimmerEffect(modifier = Modifier.padding(top = 24.dp).fillMaxWidth().height(380.dp))
 }
 
 @Preview(showBackground = true, locale = "pt")
