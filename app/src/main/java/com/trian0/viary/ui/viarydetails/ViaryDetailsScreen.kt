@@ -39,7 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -57,6 +59,7 @@ import com.trian0.viary.ui.theme.TravelType
 import com.trian0.viary.ui.theme.White
 import com.trian0.viary.ui.viarydetails.share.ShareViaryDialog
 import org.koin.androidx.compose.koinViewModel
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 
 private val MapHeight = 330.dp
@@ -146,15 +149,24 @@ private fun ViaryDetailsContent(
 ) {
     val locale = LocalLocale.current.platformLocale
     val dateFormat = remember(locale) { SimpleDateFormat("MMM dd", locale) }
-    val timeFormat = remember(locale) { SimpleDateFormat("hh:mm a", locale) }
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val timeFormat = remember(context) { android.text.format.DateFormat.getTimeFormat(context) }
+    val departurePoint = stringResource(R.string.viary_details_screen_departure_point)
+    val destination = stringResource(R.string.viary_details_screen_destination_default)
     var expandedIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    val stops = buildLogStops(
-        viary = viary,
-        checkpoints = state.checkpoints,
-        timeFormat = timeFormat,
-        format = { formatMoney(it, currencySymbol, locale) },
-    )
+    val stops = remember(viary, state.checkpoints, timeFormat, currencySymbol, locale, departurePoint, destination, resources) {
+        buildLogStops(
+            viary = viary,
+            checkpoints = state.checkpoints,
+            timeFormat = timeFormat,
+            departurePoint = departurePoint,
+            destination = destination,
+            kickerFor = { resources.getString(R.string.viary_details_checkpoint_kicker, it) },
+            format = { formatMoney(it, currencySymbol, locale) },
+        )
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val sheetMinHeight = maxHeight - (MapHeight - SheetOverlap)
@@ -281,15 +293,15 @@ private fun headerSubtitle(
     return listOf(origin, dateRange).filter { it.isNotEmpty() }.joinToString(" • ")
 }
 
-@Composable
 private fun buildLogStops(
     viary: Viary,
     checkpoints: List<Checkpoint>,
-    timeFormat: SimpleDateFormat,
+    timeFormat: DateFormat,
+    departurePoint: String,
+    destination: String,
+    kickerFor: (Int) -> String,
     format: (Double) -> String,
 ): List<DetailsLogStop> {
-    val departurePoint = stringResource(R.string.viary_details_screen_departure_point)
-    val destination = stringResource(R.string.viary_details_screen_destination_default)
     val hasArrival = viary.latitudeArrival != 0.0 || viary.longitudeArrival != 0.0
 
     return buildList {
@@ -305,7 +317,7 @@ private fun buildLogStops(
         checkpoints.forEachIndexed { index, cp ->
             add(
                 DetailsLogStop(
-                    kicker = stringResource(R.string.viary_details_checkpoint_kicker, index + 1),
+                    kicker = kickerFor(index + 1),
                     title = cp.placeName,
                     time = timeFormat.format(cp.time),
                     spent = format(cp.expense),

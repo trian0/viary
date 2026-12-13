@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.trian0.viary.data.models.Country
 import com.trian0.viary.data.repositories.ViaryRepository
+import com.trian0.viary.data.utils.currencySymbolFor
 import com.trian0.viary.helpers.IntroStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
-import java.util.Currency
 import kotlin.time.Duration.Companion.milliseconds
 
 sealed class SplashNavState {
@@ -104,7 +104,7 @@ class MainViewModel(
 
                 val currency = json.getString("currency")
                 val countryCode = json.getString("countryCode")
-                val symbol = Currency.getInstance(currency).symbol
+                val symbol = currencySymbolFor(currency, countryCode)
 
                 _currencyData.value = Country(
                     currency = currency,
