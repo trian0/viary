@@ -1,6 +1,7 @@
 package com.trian0.viary.data.utils
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 import java.util.Date
@@ -17,6 +18,36 @@ class FormattersTest {
     fun `money uses the locale separators`() {
         assertEquals("R$ 1.284,50", formatMoney(1284.5, "R$", ptBr))
         assertEquals("$ 1,284.50", formatMoney(1284.5, "$", Locale.US))
+    }
+
+    @Test
+    fun `currency symbol follows the country, not the device language`() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("es-ES"))
+            assertEquals("R$", currencySymbolFor("BRL", "BR"))
+            assertEquals("$", currencySymbolFor("USD", "US"))
+        } finally {
+            Locale.setDefault(previous)
+        }
+    }
+
+    @Test
+    fun `a multilingual country picks the same symbol every time`() {
+        val first = currencySymbolFor("CAD", "CA")
+        repeat(5) { assertEquals(first, currencySymbolFor("CAD", "CA")) }
+        assertTrue(first.endsWith("$"))
+    }
+
+    @Test
+    fun `a blank country falls back to the device locale`() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.US)
+            assertEquals("$", currencySymbolFor("USD", ""))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 
     @Test

@@ -12,4 +12,7 @@
     <color name="colorOnBackground">#212121</color>
     <color name="colorOnSurface">#212121</color>
     <color name="colorTextSecondary">#757575</color>
+    <color name="introBackground">#0E1A20</color>
+    <color name="introAccent">#F05A28</color>
+    <color name="introSubtitle">#C9D5D9</color>
 </resources>

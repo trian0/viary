@@ -7,9 +7,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.trian0.viary.R
+import com.trian0.viary.data.utils.formatMoney
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 @RunWith(AndroidJUnit4::class)
 class CheckpointScreenTest {
@@ -38,9 +40,9 @@ class CheckpointScreenTest {
                 previewAccumulated = 99.5,
             )
         }
-        // previewAccumulated is rendered via Double.toString() → "99.5"
-        composeTestRule.onNodeWithText(99.5.toString())
-            .fetchSemanticsNode("previewAccumulated '99.5' not found")
+        val expected = formatMoney(99.5, "R$", Locale.getDefault())
+        composeTestRule.onNodeWithText(expected)
+            .fetchSemanticsNode("previewAccumulated '$expected' not found")
     }
 
     @Test

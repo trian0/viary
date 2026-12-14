@@ -6,37 +6,32 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.RocketLaunch
-import androidx.compose.material.icons.outlined.SentimentVerySatisfied
-import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardColors
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,11 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -60,32 +56,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.trian0.viary.MainViewModel
 import com.trian0.viary.R
 import com.trian0.viary.data.models.Viary
-import com.trian0.viary.data.utils.CurrencyOutputTransformation
-import com.trian0.viary.ui.components.ClimateViary
-import com.trian0.viary.ui.components.ElevatedOutlinedTextField
 import com.trian0.viary.ui.components.ErrorDialog
-import com.trian0.viary.ui.components.ImagePicker
 import com.trian0.viary.ui.components.RequestLocationPermission
 import com.trian0.viary.ui.components.ShimmerEffect
 import com.trian0.viary.ui.components.SuccessDialog
-import com.trian0.viary.ui.components.ViaryButton
-import com.trian0.viary.ui.theme.Primary10
-import com.trian0.viary.ui.theme.Primary20
-import com.trian0.viary.ui.theme.Secondary80
-import com.trian0.viary.ui.theme.Secondary90
-import com.trian0.viary.ui.theme.Tertiary10
-import com.trian0.viary.ui.theme.Tertiary90
+import com.trian0.viary.ui.plans.components.FieldLabel
+import com.trian0.viary.ui.plans.components.PillTextField
+import com.trian0.viary.ui.plans.components.TravelPrimaryButton
+import com.trian0.viary.ui.theme.Travel
+import com.trian0.viary.ui.theme.TravelType
+import com.trian0.viary.ui.theme.White
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-
-private val BudgetMaxLength = InputTransformation.maxLength(15)
 
 private val WeatherOptions = listOf(
     Viary.ViaryClimate.SUNNY to Icons.Outlined.WbSunny,
     Viary.ViaryClimate.CLOUDY to Icons.Outlined.Cloud,
     Viary.ViaryClimate.RAINY to Icons.Outlined.WaterDrop,
-    Viary.ViaryClimate.CHILLY to Icons.Outlined.SentimentVerySatisfied
+    Viary.ViaryClimate.CHILLY to Icons.Outlined.AcUnit,
 )
+
+private val ScreenPadding = 22.dp
 
 @Composable
 fun CreateScreen(
@@ -148,6 +139,13 @@ fun CreateScreen(
                 is CreateContract.CreateEffect.ShowError -> {
                     Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
                 }
+
+                is CreateContract.CreateEffect.Prefill -> {
+                    // the plan loads asynchronously, so never overwrite what the user already typed
+                    if (viaryNameState.text.isEmpty()) viaryNameState.setTextAndPlaceCursorAtEnd(effect.name)
+                    if (locateState.text.isEmpty()) locateState.setTextAndPlaceCursorAtEnd(effect.origin)
+                    if (budgetState.text.isEmpty()) budgetState.setTextAndPlaceCursorAtEnd(effect.budgetDigits)
+                }
             }
         }
     }
@@ -172,12 +170,12 @@ fun CreateScreen(
 
     CreateScreenView(
         modifier = Modifier,
-        viaryNameState,
-        uiState.viaryNameError,
-        locateState,
-        uiState.departureLocationError,
-        budgetState,
-        uiState.currentBudgetError,
+        viaryName = viaryNameState,
+        viaryNameError = uiState.viaryNameError,
+        locate = locateState,
+        locateError = uiState.departureLocationError,
+        budget = budgetState,
+        budgetError = uiState.currentBudgetError,
         currentCoverImagePath = uiState.coverImagePath,
         onCoverImageSelected = { uri ->
             viewModel.onIntent(CreateContract.CreateIntent.OnCoverImageSelected(uri))
@@ -194,13 +192,12 @@ fun CreateScreen(
                 showPermissionDialog = true
             }
         },
-        onNavigateBack,
-        uiState.isLoading,
+        onNavigateBack = onNavigateBack,
+        isLoading = uiState.isLoading,
         selectedClimate = uiState.climate,
         onClimateSelected = { climate ->
             viewModel.onIntent(CreateContract.CreateIntent.OnClimateChanged(climate.name))
         },
-        countryCurrency = country.currency,
         symbol = country.symbol
     )
 }
@@ -221,258 +218,141 @@ fun CreateScreenView(
     isLoading: Boolean = false,
     selectedClimate: String = Viary.ViaryClimate.SUNNY.name,
     onClimateSelected: (Viary.ViaryClimate) -> Unit = {},
-    countryCurrency: String = "",
     symbol: String = "",
 ) {
-
-    Box(
+    Column(
         modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
+        CreateHeader(onClose = onNavigateBack)
+
+        CoverPhotoButton(
+            title = stringResource(R.string.create_screen_image_picker_title),
+            subtitle = stringResource(R.string.create_screen_image_picker_subtitle),
+            selectedTitle = stringResource(R.string.create_screen_image_picker_selected_title),
+            selectedSubtitle = stringResource(R.string.create_screen_image_picker_selected_subtitle),
+            currentImagePath = currentCoverImagePath,
+            onImageSelected = onCoverImageSelected,
+            modifier = Modifier
+                .padding(horizontal = ScreenPadding)
+                .padding(top = 18.dp),
+        )
+
+        Column(
+            modifier = Modifier
+                .padding(horizontal = ScreenPadding)
+                .padding(top = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column {
+                FieldLabel(stringResource(R.string.create_screen_name_label))
+                PillTextField(
+                    state = viaryName,
+                    placeholder = stringResource(R.string.create_screen_name_placeholder),
+                    isError = viaryNameError,
+                    outlined = true,
+                )
+            }
+            Column {
+                FieldLabel(stringResource(R.string.create_screen_origin_name_label))
+                PillTextField(
+                    state = locate,
+                    placeholder = stringResource(R.string.create_screen_origin_name_placeholder),
+                    isError = locateError,
+                    outlined = true,
+                    leadingIcon = Icons.Outlined.LocationOn,
+                )
+            }
+            Column {
+                FieldLabel(stringResource(R.string.create_screen_budget_label))
+                BudgetField(state = budget, symbol = symbol, isError = budgetError)
+            }
+        }
+
+        FieldLabel(
+            text = stringResource(R.string.create_screen_climate_title),
+            modifier = Modifier.padding(start = ScreenPadding, top = 18.dp),
+        )
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = ScreenPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WeatherOptions.forEach { (climate, icon) ->
+                ClimateChip(
+                    label = stringResource(climate.labelRes),
+                    icon = icon,
+                    selected = selectedClimate == climate.name,
+                    onClick = { onClimateSelected(climate) },
+                )
+            }
+        }
+
+        TravelPrimaryButton(
+            label = stringResource(R.string.create_screen_start_viary_button),
+            onClick = onStartTripClicked,
+            isLoading = isLoading,
+            modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 28.dp),
+        )
+    }
+}
+
+@Composable
+private fun CreateHeader(onClose: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .shadow(6.dp, CircleShape, ambientColor = Travel.Ink.copy(alpha = 0.07f), spotColor = Travel.Ink.copy(alpha = 0.07f))
+                .clip(CircleShape)
+                .background(White)
+                .clickable(role = Role.Button, onClick = onClose),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Outlined.Close,
-                contentDescription = null,
-                tint = Primary10,
-                modifier = Modifier
-                    .size(20.dp)
-                    .align(Alignment.CenterVertically)
-                    .clickable { onNavigateBack() },
-            )
-
-            Text(
-                modifier = Modifier
-                    .align(Alignment.CenterVertically)
-                    .padding(start = 9.dp),
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium
+                contentDescription = stringResource(R.string.create_screen_close),
+                tint = Travel.Ink,
+                modifier = Modifier.size(20.dp),
             )
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 20.dp, top = 64.dp)
-                .background(Color.Transparent),
-        ) {
+        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = stringResource(R.string.create_screen_title),
-                style = MaterialTheme.typography.headlineLarge
+                style = TravelType.DetailTitle,
+                color = Travel.Ink,
             )
-
             Text(
                 text = stringResource(R.string.create_screen_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Primary20
-            )
-
-            ImagePicker(
-                modifier = Modifier.padding(top = 40.dp),
-                label = stringResource(R.string.create_screen_image_picker_title),
-                imageSelectedTitle = stringResource(R.string.create_screen_image_picker_selected_title),
-                imageSelectedSubtitle = stringResource(R.string.create_screen_image_picker_selected_subtitle),
-                currentImagePath = currentCoverImagePath,
-                onImageSelected = {
-                    onCoverImageSelected(it)
-                }
-            )
-
-            Text(
-                modifier = Modifier.padding(top = 40.dp),
-                text = stringResource(R.string.create_screen_name_label),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = Primary10
-            )
-
-            ElevatedOutlinedTextField(
-                state = viaryName,
-                modifier = Modifier.padding(top = 10.dp),
-                icon = Icons.Outlined.TravelExplore,
-                label = stringResource(R.string.create_screen_name_placeholder),
-                isError = viaryNameError
-            )
-
-            Text(
-                modifier = Modifier.padding(top = 20.dp),
-                text = stringResource(R.string.create_screen_origin_name_label),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = Primary10
-            )
-
-            ElevatedOutlinedTextField(
-                state = locate,
-                modifier = Modifier.padding(top = 10.dp),
-                icon = Icons.Outlined.LocationOn,
-                label = stringResource(R.string.create_screen_origin_name_placeholder),
-                isError = locateError
-            )
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 40.dp),
-                colors = CardColors(
-                    containerColor = Secondary90,
-                    contentColor = Primary20,
-                    disabledContainerColor = Secondary90,
-                    disabledContentColor = Primary20
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(32.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.create_screen_climate_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-
-                    Text(
-                        text = stringResource(R.string.create_screen_climate_subtitle),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Primary20
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp, bottom = 32.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        WeatherOptions.forEach { (climate, icon) ->
-                            ClimateViary(
-                                icon = icon,
-                                label = stringResource(climate.labelRes),
-                                isSelected = selectedClimate == climate.name,
-                                onClick = { onClimateSelected(climate) }
-                            )
-                        }
-                    }
-
-                    Text(
-                        modifier = Modifier.padding(top = 26.dp),
-                        text = stringResource(R.string.create_screen_budget_label),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Primary10
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        ElevatedOutlinedTextField(
-                            state = budget,
-                            modifier = Modifier.weight(0.6f),
-                            keyboardType = KeyboardType.Number,
-                            inputTransformation = BudgetMaxLength,
-                            outputTransformation = remember(symbol) { CurrencyOutputTransformation(symbol) },
-                            isError = budgetError
-                        )
-
-                        Card(
-                            modifier = Modifier
-                                .height(56.dp)
-                                .padding(start = 28.dp),
-                            colors = CardColors(
-                                containerColor = Secondary80,
-                                contentColor = Tertiary10,
-                                disabledContainerColor = Secondary80,
-                                disabledContentColor = Tertiary10
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .align(Alignment.CenterHorizontally),
-                                text = countryCurrency,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Tertiary10
-                            )
-                        }
-                    }
-                }
-            }
-
-            ViaryButton(
-                label = stringResource(R.string.create_screen_start_viary_button),
-                icon = Icons.Outlined.RocketLaunch,
-                onClicked = {
-                    onStartTripClicked()
-                },
-                isLoading = isLoading
+                style = TravelType.Meta,
+                color = Travel.Muted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 2.dp),
             )
         }
+        Spacer(Modifier.width(46.dp))
     }
 }
 
 @Composable
 fun CreateScreenSkeleton() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 16.dp)
-    ) {
-        ShimmerEffect(
-            modifier = Modifier
-                .width(150.dp)
-                .height(28.dp)
-        )
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        ShimmerEffect(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(120.dp)
-        )
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        ShimmerEffect(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(30.dp)
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        ShimmerEffect(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(30.dp)
-        )
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        ShimmerEffect(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(120.dp)
-        )
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        ShimmerEffect(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-        )
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = ScreenPadding, vertical = 8.dp)) {
+        ShimmerEffect(modifier = Modifier.size(46.dp))
+        Spacer(Modifier.height(18.dp))
+        ShimmerEffect(modifier = Modifier.fillMaxWidth().height(150.dp))
+        repeat(3) {
+            Spacer(Modifier.height(18.dp))
+            ShimmerEffect(modifier = Modifier.fillMaxWidth().height(54.dp))
+        }
+        Spacer(Modifier.height(18.dp))
+        ShimmerEffect(modifier = Modifier.fillMaxWidth().height(42.dp))
     }
 }
 
@@ -482,5 +362,5 @@ fun CreateScreenSkeleton() {
 @Preview(showBackground = true)
 @Composable
 fun CreateScreenPreview() {
-    CreateScreenView(modifier = Modifier.background(Tertiary90.copy(0.3f)), isLoading = false)
+    CreateScreenView(modifier = Modifier.background(Travel.Background), isLoading = false, symbol = "R$")
 }

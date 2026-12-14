@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.trian0.viary.data.repositories.ViaryRepository
-import com.trian0.viary.data.repositories.toViary
 import com.trian0.viary.mvi.BaseViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -37,11 +36,15 @@ class HistoricalViewModel(
         viewModelScope.launch(ioDispatcher) {
             try {
                 repository.allCompleted.collect { entities ->
-                    val completedViary = entities.map { it.toViary() }
-                    val lastCheckpoints = completedViary.associate { viary ->
-                        viary.id to repository.getCheckpointsByViaryId(viary.id).lastOrNull()
+                    val lastCheckpoints = repository.getLastCheckpointsOfCompleted()
+                    val expenseTotals = repository.getExpenseTotalsOfCompleted()
+                    val ids = entities.map { it.id }
+                    setState {
+                        copy(
+                            lastCheckpoints = ids.associateWith { lastCheckpoints[it] },
+                            totalSpent = ids.associateWith { expenseTotals[it] ?: 0.0 },
+                        )
                     }
-                    setState { copy(lastCheckpoints = lastCheckpoints) }
                 }
             } catch (e: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(e)

@@ -14,6 +14,9 @@ import com.trian0.viary.ui.checkpoint.CheckpointScreen
 import com.trian0.viary.ui.create.CreateScreen
 import com.trian0.viary.ui.historical.HistoricalScreen
 import com.trian0.viary.ui.home.HomeScreen
+import com.trian0.viary.ui.plandetail.PlanDetailScreen
+import com.trian0.viary.ui.planday.PlanDayScreen
+import com.trian0.viary.ui.plans.PlansScreen
 import com.trian0.viary.ui.splash.CustomSplashScreen
 import com.trian0.viary.ui.viarydetails.ViaryDetailsScreen
 import org.koin.androidx.compose.koinViewModel
@@ -24,6 +27,12 @@ fun AppNavigation(
     navController: NavHostController,
     paddingValues: PaddingValues
 ) {
+    fun leaveCreate(createRoute: String) {
+        navController.navigate(NavigationItem.Home.route) {
+            popUpTo(createRoute) { inclusive = true }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = NavigationItem.Splash.route,
@@ -55,24 +64,68 @@ fun AppNavigation(
                 },
                 onNavigateHistorical = {
                     navController.navigate(NavigationItem.Historical.route)
+                },
+                onNavigateViaryDetails = { viaryId ->
+                    navController.navigate(NavigationItem.ViaryDetails.route(viaryId))
                 }
             )
         }
         composable(NavigationItem.Create.route) {
             CreateScreen(
                 mainViewModel = viewModel,
-                onNavigateBack = {
-                    navController.navigate(NavigationItem.Home.route) {
-                        popUpTo(NavigationItem.Create.route) { inclusive = true }
-                    }
-                }
+                onNavigateBack = { leaveCreate(NavigationItem.Create.route) }
             )
+        }
+        composable(
+            route = NavigationItem.CreateFromPlan.route,
+            arguments = listOf(navArgument("planId") { type = NavType.StringType })
+        ) {
+            CreateScreen(
+                mainViewModel = viewModel,
+                onNavigateBack = { leaveCreate(NavigationItem.CreateFromPlan.route) }
+            )
+        }
+        composable(NavigationItem.Plans.route) {
+            PlansScreen(
+                onPlanClick = { planId -> navController.navigate(NavigationItem.PlanDetail.route(planId)) }
+            )
+        }
+        composable(
+            route = NavigationItem.PlanDetail.route,
+            arguments = listOf(navArgument("planId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val planId = backStackEntry.arguments?.getString("planId") ?: return@composable
+            PlanDetailScreen(
+                planId = planId,
+                onBack = { navController.popBackStack() },
+                onOpenDay = { day -> navController.navigate(NavigationItem.PlanDay.route(planId, day)) },
+                canStartViary = !viewModel.hasViaryInProgress,
+                onStartViary = { navController.navigate(NavigationItem.CreateFromPlan.route(planId)) },
+            )
+        }
+        composable(
+            route = NavigationItem.PlanDay.route,
+            arguments = listOf(
+                navArgument("planId") { type = NavType.StringType },
+                navArgument("day") { type = NavType.IntType },
+            )
+        ) { backStackEntry ->
+            val planId = backStackEntry.arguments?.getString("planId") ?: return@composable
+            val day = backStackEntry.arguments?.getInt("day") ?: 1
+            PlanDayScreen(planId = planId, firstDay = day, onBack = { navController.popBackStack() })
         }
         composable(NavigationItem.Historical.route) {
             HistoricalScreen(
+                mainViewModel = viewModel,
                 onViaryClick = { viaryId ->
                     navController.navigate(NavigationItem.ViaryDetails.route(viaryId))
-                }
+                },
+                onNavigateCreate = {
+                    // antes de saber se ha viagem em andamento, o destino certo ainda e incerto
+                    if (viewModel.isViaryStateLoaded) {
+                        navController.navigate(NavigationItem.primaryAction(viewModel.hasViaryInProgress).route)
+                    }
+                },
             )
         }
         composable(

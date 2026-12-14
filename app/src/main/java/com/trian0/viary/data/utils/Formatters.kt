@@ -3,6 +3,7 @@ package com.trian0.viary.data.utils
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Currency
 import java.util.Date
 import java.util.Locale
 
@@ -12,6 +13,21 @@ fun formatMoney(amount: Double, symbol: String, locale: Locale): String {
         maximumFractionDigits = 2
     }
     return "$symbol ${number.format(amount)}"
+}
+
+/** Símbolo da moeda como o país a escreve (BRL -> "R$"), não como o idioma do aparelho. */
+fun currencySymbolFor(currencyCode: String, countryCode: String): String {
+    val currency = Currency.getInstance(currencyCode)
+    val candidates = if (countryCode.isBlank()) {
+        emptyList()
+    } else {
+        Locale.getAvailableLocales()
+            .filter { it.country == countryCode }
+            .sortedBy { it.toLanguageTag() }
+    }
+    val countryLocale = candidates.firstOrNull { runCatching { Currency.getInstance(it) }.getOrNull() == currency }
+        ?: candidates.firstOrNull()
+    return currency.getSymbol(countryLocale ?: Locale.getDefault())
 }
 
 fun formatDistanceKm(km: Float, locale: Locale): String = String.format(locale, "%.1f km", km)

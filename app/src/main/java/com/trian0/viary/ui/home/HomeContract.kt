@@ -3,7 +3,6 @@ package com.trian0.viary.ui.home
 import com.trian0.viary.data.models.Checkpoint
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.mvi.MviInterfaces
-import java.util.Date
 
 interface HomeContract {
 
@@ -13,7 +12,6 @@ interface HomeContract {
         val lastCompletedCheckpoint: Checkpoint? = null,
         val totalViary: Int = 0,
         val isLoading: Boolean = true,
-        val timeElapsed: Date? = null,
         val distanceTraveled: Float? = 0f,
         val greaterDistance: Float? = 0f,
         val showFinishErrorDialog: Boolean = false,

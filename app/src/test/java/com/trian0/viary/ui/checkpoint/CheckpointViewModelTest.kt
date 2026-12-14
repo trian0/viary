@@ -6,15 +6,19 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.trian0.viary.MainDispatcherRule
 import com.trian0.viary.data.database.entities.ViaryEntity
+import com.trian0.viary.data.models.GeoPoint
 import com.trian0.viary.data.models.Viary
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.helpers.LocationHelper
+import android.location.Location
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.verify
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -62,6 +66,12 @@ class CheckpointViewModelTest {
         every { Log.e(any(), any(), any()) } returns 0
         every { FirebaseCrashlytics.getInstance() } returns mockk(relaxed = true)
         every { repository.viaryInProgress } returns flowOf(fakeViaryEntity)
+        every { locationHelper.locationUpdates(any()) } returns emptyFlow()
+    }
+
+    private fun fakeLocation(lat: Double, lng: Double) = mockk<Location> {
+        every { latitude } returns lat
+        every { longitude } returns lng
     }
 
     private fun createViewModel() {
@@ -120,6 +130,27 @@ class CheckpointViewModelTest {
             assertFalse(state.isLoading)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `OnSaveCheckpointClicked - deve salvar com a localizacao atual, mesmo com posicao antiga no estado`() = runTest {
+        every { locationHelper.locationUpdates(any()) } returns flowOf(fakeLocation(-23.5, -46.6))
+        coEvery { locationHelper.getCurrentLocation() } returns fakeLocation(10.0, 20.0)
+        createViewModel()
+        viewModel.onIntent(CheckpointContract.CheckpointIntent.OnCheckpointNameChanged("Parada 1"))
+        viewModel.onIntent(CheckpointContract.CheckpointIntent.OnCheckpointBudgetChanged("5000"))
+
+        viewModel.onIntent(CheckpointContract.CheckpointIntent.OnSaveCheckpointClicked)
+
+        coVerify { repository.saveCheckpoint(match { it.latitude == 10.0 && it.longitude == 20.0 }, any()) }
+    }
+
+    @Test
+    fun `locationUpdates - deve guardar a posicao ao vivo no estado para o mapa`() = runTest {
+        every { locationHelper.locationUpdates(any()) } returns flowOf(fakeLocation(-23.5, -46.6))
+        createViewModel()
+
+        assertEquals(GeoPoint(-23.5, -46.6), viewModel.currentState.currentLocation)
     }
 
     @Test
@@ -213,7 +244,7 @@ class CheckpointViewModelTest {
 
     @Test
     fun `OnDismissErrorDialog - deve fechar o dialog de erro apos falha no repository`() = runTest {
-        coEvery { repository.saveCheckpointWithPath(any(), any(), any()) } throws RuntimeException("erro ao salvar")
+        coEvery { repository.saveCheckpoint(any(), any()) } throws RuntimeException("erro ao salvar")
         createViewModel()
 
         viewModel.uiState.test {

@@ -33,5 +33,6 @@ interface CreateContract {
     sealed class CreateEffect : MviInterfaces.UiEffect {
         object TripCreatedSuccessfully : CreateEffect()
         data class ShowError(val message: String) : CreateEffect()
+        data class Prefill(val name: String, val origin: String, val budgetDigits: String) : CreateEffect()
     }
 }

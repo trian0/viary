@@ -55,6 +55,8 @@ val Neutral100 = Color(0xFFe6f3fb)
 val Neutral = Color(0xFF263328)
 
 val White = Color(0xFFFFFFFF)
+val NavBarDark = Color(0xFF0E1A20)
+val NavIconInactive = Color(0xFFC9D5D9)
 
 val BudgetPositive = Color(0xFF2E7D32)
 val BudgetExceeded = Color(0xFFD32F2F)

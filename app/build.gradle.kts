@@ -23,8 +23,8 @@ android {
         applicationId = "com.trian0.viary"
         minSdk = 24
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.0.6"
+        versionCode = 10
+        versionName = "1.0.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -119,6 +119,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit5)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    debugImplementation(libs.leakcanary.android)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))

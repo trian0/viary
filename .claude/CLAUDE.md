@@ -199,3 +199,7 @@ Quando a mesma edição precisa ser feita em vários arquivos, sugira lotes para
 ### Higiene de arquivos
 
 Quando um arquivo fica extenso demais, sugira dividi-lo em arquivos menores e mais focados. Mantenha o projeto navegável.
+
+### Design de Referência
+
+O design de referência pode ser encontrado em Documents/Viary/viary_travel.html
