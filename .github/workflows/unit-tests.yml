@@ -28,7 +28,7 @@ jobs:
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --continue
+        run: ./gradlew :app:testDebugUnitTest --continue --info
 
       - name: Upload test reports
         uses: actions/upload-artifact@v4

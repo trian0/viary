@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -33,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mapbox.geojson.Point
@@ -45,6 +44,9 @@ import com.mapbox.maps.Style
 import com.mapbox.maps.extension.style.layers.properties.generated.LineCap
 import com.mapbox.maps.extension.style.layers.properties.generated.LineJoin
 import com.mapbox.maps.plugin.animation.camera
+import com.mapbox.maps.plugin.attribution.attribution
+import com.mapbox.maps.plugin.logo.logo
+import com.mapbox.maps.plugin.scalebar.scalebar
 import com.mapbox.maps.plugin.annotation.annotations
 import com.mapbox.maps.plugin.annotation.generated.CircleAnnotationManager
 import com.mapbox.maps.plugin.annotation.generated.CircleAnnotationOptions
@@ -65,11 +67,14 @@ import com.trian0.viary.data.models.Viary
 import com.trian0.viary.ui.theme.MapDestinationColor
 import com.trian0.viary.ui.theme.MapOriginColor
 import com.trian0.viary.ui.theme.Primary50
+import com.trian0.viary.ui.theme.Travel
+import com.trian0.viary.ui.theme.TravelType
 
 private const val MAP_STYLE = Style.MAPBOX_STREETS
 private const val SINGLE_POINT_ZOOM = 13.0
 private const val EMPTY_MAP_ZOOM = 5.0
 private const val MAP_PADDING = 80.0
+private val CREDITS_GAP = 4.dp
 private const val MARKER_RADIUS = 10.0
 private const val ROUTE_WIDTH = 4.0
 
@@ -86,23 +91,25 @@ private data class MarkerSelection(val marker: MapMarker, val anchorPx: Offset)
 private fun GeoPoint.toPoint(): Point = Point.fromLngLat(longitude, latitude)
 
 @Composable
-fun ViaryMap(viary: Viary, checkpoints: List<Checkpoint>, route: List<GeoPoint>) {
+fun ViaryMap(
+    viary: Viary,
+    checkpoints: List<Checkpoint>,
+    route: List<GeoPoint>,
+    modifier: Modifier = Modifier,
+    topInset: Dp = 0.dp,
+    bottomInset: Dp = 0.dp,
+) {
     if (ViaryApplication.isMapAvailable) {
-        ViaryMapContent(viary, checkpoints, route)
+        ViaryMapContent(viary, checkpoints, route, modifier, topInset, bottomInset)
     } else {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .height(220.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+            modifier = modifier.background(Travel.Info),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(R.string.viary_details_screen_map_unavailable),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TravelType.Subtitle,
+                color = Travel.Muted
             )
         }
     }
@@ -110,8 +117,18 @@ fun ViaryMap(viary: Viary, checkpoints: List<Checkpoint>, route: List<GeoPoint>)
 
 @OptIn(MapboxDelicateApi::class)
 @Composable
-private fun ViaryMapContent(viary: Viary, checkpoints: List<Checkpoint>, route: List<GeoPoint>) {
+private fun ViaryMapContent(
+    viary: Viary,
+    checkpoints: List<Checkpoint>,
+    route: List<GeoPoint>,
+    modifier: Modifier,
+    topInset: Dp,
+    bottomInset: Dp,
+) {
     val context = LocalContext.current
+    val density = LocalDensity.current
+    val topInsetPx = with(density) { topInset.toPx().toDouble() }
+    val bottomInsetPx = with(density) { bottomInset.toPx().toDouble() }
     val originName = viary.origin.ifEmpty {
         stringResource(R.string.viary_details_screen_departure_point)
     }
@@ -145,6 +162,10 @@ private fun ViaryMapContent(viary: Viary, checkpoints: List<Checkpoint>, route: 
                 doubleTouchToZoomOutEnabled = false
                 quickZoomEnabled = false
             }
+            scalebar.updateSettings { enabled = false }
+            val creditsMargin = bottomInsetPx.toFloat() + with(density) { CREDITS_GAP.toPx() }
+            logo.updateSettings { marginBottom = creditsMargin }
+            attribution.updateSettings { marginBottom = creditsMargin }
         }
     }
 
@@ -212,11 +233,17 @@ private fun ViaryMapContent(viary: Viary, checkpoints: List<Checkpoint>, route: 
                 )
             }
             val points = routeLine.ifEmpty { mapMarkers.map { it.point } }
+            val visibleArea = EdgeInsets(topInsetPx, 0.0, bottomInsetPx, 0.0)
             val camera = when {
                 points.size >= 2 -> mapView.mapboxMap.cameraForCoordinates(
                     points,
                     CameraOptions.Builder().build(),
-                    EdgeInsets(MAP_PADDING, MAP_PADDING, MAP_PADDING, MAP_PADDING),
+                    EdgeInsets(
+                        MAP_PADDING + topInsetPx,
+                        MAP_PADDING,
+                        MAP_PADDING + bottomInsetPx,
+                        MAP_PADDING,
+                    ),
                     null,
                     null
                 )
@@ -224,21 +251,16 @@ private fun ViaryMapContent(viary: Viary, checkpoints: List<Checkpoint>, route: 
                 points.size == 1 -> CameraOptions.Builder()
                     .center(points[0])
                     .zoom(SINGLE_POINT_ZOOM)
+                    .padding(visibleArea)
                     .build()
 
-                else -> CameraOptions.Builder().zoom(EMPTY_MAP_ZOOM).build()
+                else -> CameraOptions.Builder().zoom(EMPTY_MAP_ZOOM).padding(visibleArea).build()
             }
             mapView.camera.easeTo(camera)
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .height(220.dp)
-            .clip(RoundedCornerShape(16.dp))
-    ) {
+    Box(modifier = modifier) {
         AndroidView(
             factory = { mapView },
             modifier = Modifier.fillMaxSize()

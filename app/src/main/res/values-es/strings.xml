@@ -11,8 +11,6 @@
     <!-- Main Screen -->
 
     <!-- Home Screen -->
-    <string name="home_screen_title">PANEL DEL DIARIO</string>
-    <string name="home_screen_subtitle">Tus aventuras, perfectamente archivadas.</string>
     <string name="home_screen_viary_in_progress_title">En Progreso</string>
     <string name="home_screen_total_viary_title">Viajes</string>
     <string name="home_screen_greater_distance_title">Mayor Distancia</string>
@@ -21,40 +19,58 @@
     <string name="home_screen_add_checkpoint_button">Agregar Checkpoint</string>
     <string name="home_screen_end_viary_button">Finalizar Viaje</string>
     <string name="home_screen_checkpoints">Checkpoint</string>
-    <string name="home_screen_stops_number">%.1s Paradas</string>
-    <string name="home_screen_photos_number">%.1s Fotos</string>
+    <plurals name="home_screen_stops">
+        <item quantity="one">%d Parada</item>
+        <item quantity="other">%d Paradas</item>
+    </plurals>
+    <plurals name="home_screen_photos">
+        <item quantity="one">%d Foto</item>
+        <item quantity="other">%d Fotos</item>
+    </plurals>
     <string name="home_screen_distance_label">DISTANCIA</string>
     <string name="home_screen_see_viary_button">Ver Viary</string>
 
     <string name="dialog_error_finish_home_screen_subtitle">Error al finalizar el viaje.</string>
     <string name="dialog_error_init_home_screen_subtitle">Error al cargar la información.</string>
-    <string name="home_screen_cta_title">PRÓXIMA AVENTURA</string>
     <string name="home_screen_cta_subtitle">¿Listo para volver a la carretera?</string>
     <string name="home_screen_cta_button">Iniciar Nueva Viary</string>
-    <string name="home_screen_last_trip_title">ÚLTIMO VIAJE</string>
-    <string name="home_screen_see_history_button">Ver Historial</string>
-    <string name="home_screen_ad_label">ANUNCIO</string>
+    <string name="home_greeting">Hola, viajero</string>
+    <string name="home_welcome">Te damos la bienvenida a Viary</string>
+    <string name="home_last_trip_section">Tu último viaje</string>
+    <string name="home_see_all">Ver todo</string>
+    <string name="home_empty_title">Tu primer viaje empieza aquí</string>
+    <string name="home_empty_badge">Aún no hay viajes</string>
+    <string name="home_empty_headline">Planifica tu primer viaje por carretera</string>
+    <string name="home_empty_body">Registra los kilómetros, captura los momentos: tu diario se llena mientras conduces.</string>
+    <string name="home_empty_tip_km">Sigue cada kilómetro</string>
+    <string name="home_empty_tip_spend">Registra los gastos por parada</string>
+    <string name="home_empty_tip_photos">Guarda fotos de cada momento</string>
     <!-- Home Screen -->
 
     <!-- Viary Details Screen -->
     <string name="viary_details_screen_back_button">Volver</string>
     <string name="viary_details_screen_not_found">Viaje no encontrado</string>
-    <string name="viary_details_screen_completed_label">VIAJE COMPLETADO</string>
     <string name="viary_details_screen_origin_prefix">De %s</string>
     <string name="viary_details_screen_destination_default">Destino Final</string>
     <string name="viary_details_screen_map_unavailable">Mapa no disponible en este dispositivo</string>
-    <string name="viary_details_screen_total_distance">Distancia Total</string>
-    <string name="viary_details_screen_budget_spent">Presupuesto Gastado</string>
-    <string name="viary_details_screen_trip_duration">Duración del Viaje</string>
     <string name="viary_details_screen_checkpoints_log">Registro de Checkpoints</string>
     <string name="viary_details_screen_departure_point">Punto de Partida</string>
     <string name="viary_details_screen_gallery_title">Galería del Viaje</string>
+    <string name="viary_details_stat_distance">Distancia</string>
+    <string name="viary_details_stat_spent">Gasto</string>
+    <string name="viary_details_stat_duration">Duración</string>
+    <string name="viary_details_checkpoint_kicker">Checkpoint %1$d</string>
+    <string name="viary_details_time">Hora</string>
+    <string name="viary_details_spent_here">Gasto aquí</string>
     <!-- Viary Details Screen -->
 
     <!-- Historical Screen -->
-    <string name="historical_screen_title">HISTORIAL DE VIAJES</string>
-    <string name="historical_screen_subtitle">Todos los viajes que has completado.</string>
-    <string name="historical_screen_empty">Aún no hay viajes finalizados.</string>
+    <string name="historical_header_title">Historial de viajes</string>
+    <string name="historical_header_subtitle">Todos los viajes que has completado</string>
+    <string name="historical_completed">Completado</string>
+    <string name="historical_spent">%1$s gastados</string>
+    <string name="historical_next_title">Tu próximo viaje va aquí</string>
+    <string name="historical_next_subtitle">Empieza un nuevo Viary para llenar tu historial</string>
     <!-- Historical Screen -->
 
     <!-- Create Screen -->
@@ -64,18 +80,18 @@
     <string name="create_screen_image_picker_subtitle">Toca para elegir el estilo de tu viaje</string>
     <string name="create_screen_image_picker_selected_title">Nueva Portada</string>
     <string name="create_screen_image_picker_selected_subtitle">Registrando tu aventura actual</string>
-    <string name="create_screen_name_label">NOMBRE DEL VIARY</string>
+    <string name="create_screen_name_label">Nombre del Viary</string>
     <string name="create_screen_name_placeholder">¿Qué nombre le das a este viaje?</string>
-    <string name="create_screen_origin_name_label">ORIGEN</string>
+    <string name="create_screen_origin_name_label">Origen</string>
     <string name="create_screen_origin_name_placeholder">¿Dónde empiezas?</string>
-    <string name="create_screen_climate_title">Vibe del Viary</string>
-    <string name="create_screen_climate_subtitle">¿Cómo empieza el viaje?</string>
-    <string name="create_screen_climate_sunny">SOL</string>
-    <string name="create_screen_climate_cloudy">NUBLADO</string>
-    <string name="create_screen_climate_rainy">LLUVIA</string>
-    <string name="create_screen_climate_chill">FELIZ</string>
-    <string name="create_screen_budget_label">PRESUPUESTO INICIAL</string>
+    <string name="create_screen_climate_title">Clima</string>
+    <string name="create_screen_climate_sunny">Sol</string>
+    <string name="create_screen_climate_cloudy">Nublado</string>
+    <string name="create_screen_climate_rainy">Lluvia</string>
+    <string name="create_screen_climate_chill">Frío</string>
+    <string name="create_screen_budget_label">Presupuesto inicial</string>
     <string name="create_screen_start_viary_button">Empezar tu Viary</string>
+    <string name="create_screen_close">Cerrar</string>
     <string name="create_screen_trip_started_message">¡Viaje iniciado con éxito!</string>
 
     <string name="dialog_success_create_screen_title">¡Viary iniciado!</string>
@@ -86,19 +102,21 @@
     <!-- Create Screen -->
 
     <!-- Checkpoint Screen -->
-    <string name="checkpoint_screen_image_picker_title">Nuevo Checkpoint</string>
-    <string name="checkpoint_screen_checkpoint_name_label">NOMBRE DEL LUGAR</string>
     <string name="checkpoint_screen_checkpoint_name_placeholder">¿Dónde estás ahora?</string>
-    <string name="checkpoint_screen_checkpoint_current_time_label">HORA ACTUAL</string>
-    <string name="checkpoint_screen_checkpoint_expenses_label">GASTO ACUMULADO</string>
-    <string name="checkpoint_screen_checkpoint_stop_expenses_label">GASTO EN ESTA PARADA</string>
-    <string name="checkpoint_screen_checkpoint_initial_budget_label">Presupuesto Inicial</string>
-    <string name="checkpoint_screen_checkpoint_remaining_balance_label">Saldo Restante</string>
     <string name="checkpoint_screen_checkpoint_save_checkpoint_button">Guardar Checkpoint</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_title">Checkpoint Creado</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_message">Tu parada fue creada con éxito, disfruta el resto del viaje</string>
     <string name="checkpoint_screen_checkpoint_success_dialog_button">¡Vamos!</string>
     <string name="checkpoint_screen_checkpoint_error_dialog_message">¡Error al crear el checkpoint!</string>
+    <string name="checkpoint_gps_live">GPS en vivo</string>
+    <string name="checkpoint_title">Checkpoint</string>
+    <string name="checkpoint_back">Volver</string>
+    <string name="checkpoint_place_label">Nombre del lugar</string>
+    <string name="checkpoint_accumulated_label">Gasto acumulado</string>
+    <string name="checkpoint_remaining_label">Saldo restante</string>
+    <string name="checkpoint_spending_label">Gasto en esta parada · presupuesto %1$s</string>
+    <string name="checkpoint_moment_label">Momento capturado</string>
+    <string name="checkpoint_add_photo">Añadir foto</string>
     <!-- Checkpoint Screen -->
 
     <!-- Share Card -->
@@ -122,4 +140,125 @@
     <string name="share_dialog_share_button">Compartir</string>
     <string name="share_dialog_error">No se pudo compartir la imagen</string>
     <!-- Share Dialog -->
+
+    <!-- Intro -->
+    <string name="intro_tag">Diario de viaje</string>
+    <string name="intro_subtitle">Registra los kilómetros, captura los momentos: cada viaje por carretera, bien archivado.</string>
+    <string name="intro_start">Empezar</string>
+    <!-- Intro -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_plans">Planes de viaje</string>
+    <string name="nav_create">Nuevo viaje</string>
+    <string name="nav_checkpoint">Agregar checkpoint</string>
+    <string name="nav_historical">Historial de viajes</string>
+    <string name="plans_title">Planes de viaje</string>
+    <string name="plans_subtitle">Planifica cada día antes de salir a la carretera</string>
+    <string name="plans_filter_upcoming">Próximos</string>
+    <string name="plans_filter_drafts">Borradores</string>
+    <string name="plans_empty_upcoming">Aún no hay viajes planificados.</string>
+    <string name="plans_empty_drafts">Aún no hay borradores.</string>
+    <string name="plans_today">Hoy</string>
+    <string name="plans_no_dates">Sin fechas</string>
+    <string name="plans_route">%1$s → %2$s</string>
+    <plurals name="plans_in_days">
+        <item quantity="one">En %d día</item>
+        <item quantity="other">En %d días</item>
+    </plurals>
+    <string name="plans_new">Nuevo plan</string>
+    <string name="new_plan_close">Cerrar</string>
+    <string name="new_plan_title">Nuevo plan</string>
+    <string name="new_plan_name">Nombre del plan</string>
+    <string name="new_plan_name_hint">¿Cómo llamas a este viaje?</string>
+    <string name="new_plan_origin">Origen</string>
+    <string name="new_plan_origin_hint">¿Dónde empiezas?</string>
+    <string name="new_plan_destination">Destino</string>
+    <string name="new_plan_destination_hint">¿A dónde vas?</string>
+    <string name="new_plan_start">Fecha de inicio</string>
+    <string name="new_plan_end">Fecha de fin</string>
+    <string name="new_plan_date_hint">Elegir</string>
+    <string name="new_plan_date_ok">OK</string>
+    <string name="new_plan_date_cancel">Cancelar</string>
+    <string name="new_plan_dates_error">La fecha de fin debe ser igual o posterior a la de inicio.</string>
+    <string name="new_plan_save_error">No se pudo guardar el plan. Inténtalo de nuevo.</string>
+    <string name="new_plan_draft_hint">Sin fecha de inicio, el plan se guarda como borrador.</string>
+    <string name="new_plan_save">Guardar plan</string>
+    <string name="plans_open">Abrir plan</string>
+    <string name="plans_drafts_section">Borradores</string>
+    <string name="plans_see_all">Ver todos</string>
+    <string name="new_plan_kicker">Planes de viaje</string>
+    <string name="plan_detail_tab_itinerary">Itinerario</string>
+    <string name="plan_detail_tab_budget">Presupuesto</string>
+    <string name="plan_detail_days">Días</string>
+    <string name="plan_detail_budget">Presupuesto</string>
+    <string name="plan_detail_activities">Actividades</string>
+    <string name="plan_detail_day_number">Día %1$d</string>
+    <string name="plan_detail_not_planned">Aún sin planificar</string>
+    <string name="plan_detail_outside_dates">Fuera del período</string>
+    <string name="plan_detail_no_date">Sin fecha</string>
+    <string name="plan_detail_morning">Mañana</string>
+    <string name="plan_detail_afternoon">Tarde</string>
+    <string name="plan_detail_evening">Noche</string>
+    <string name="plan_detail_budget_title">Presupuesto planificado</string>
+    <string name="plan_detail_estimated_total">Total estimado</string>
+    <string name="plan_detail_budget_empty">Aún no hay costos.</string>
+    <string name="plan_detail_not_found">Plan no encontrado.</string>
+    <string name="plan_detail_back">Volver</string>
+    <string name="plan_detail_start_viary">Empezar este Viary</string>
+    <string name="activity_category_sightseeing">Paseo</string>
+    <string name="activity_category_food">Comida</string>
+    <string name="activity_category_drive">Ruta</string>
+    <string name="activity_category_stay">Alojamiento</string>
+    <string name="activity_category_fuel">Combustible</string>
+    <string name="plans_days_planned">%1$d de %2$d días planificados</string>
+    <string name="plan_day_pager">Día %1$d de %2$d</string>
+    <string name="plan_day_previous">Día anterior</string>
+    <string name="plan_day_next">Día siguiente</string>
+    <string name="plan_day_empty">Ninguna actividad este día.</string>
+    <string name="plan_day_add">Añadir actividad</string>
+    <string name="plan_day_estimated">%1$s est.</string>
+    <string name="plan_day_delete_title">¿Eliminar actividad?</string>
+    <string name="plan_day_delete_message">“%1$s” se quitará del Día %2$d.</string>
+    <string name="plan_action_delete">Eliminar</string>
+    <string name="plan_action_cancel">Cancelar</string>
+    <string name="plan_detail_open_day">Abrir día</string>
+    <string name="plan_detail_add_day">+ Añadir día</string>
+    <string name="plan_detail_delete">Eliminar plan</string>
+    <string name="plan_detail_delete_title">¿Eliminar plan?</string>
+    <string name="plan_detail_delete_message">“%1$s” y todas sus actividades se eliminarán. No se puede deshacer.</string>
+    <string name="new_activity_title">Nueva actividad</string>
+    <string name="new_activity_close">Cerrar</string>
+    <string name="new_activity_category">Categoría</string>
+    <string name="new_activity_place">Lugar</string>
+    <string name="new_activity_place_hint">Nombre del lugar o dirección</string>
+    <string name="new_activity_start">Inicio</string>
+    <string name="new_activity_duration">Duración</string>
+    <string name="new_activity_duration_hint">1h 30m</string>
+    <string name="new_activity_duration_error">Usa 1h 30m, 45m o 90</string>
+    <string name="new_activity_cost">Costo estimado</string>
+    <string name="new_activity_cost_hint">0,00</string>
+    <string name="new_activity_cost_error">Importe no válido</string>
+    <string name="new_activity_notes">Notas</string>
+    <string name="new_activity_notes_hint">Código de reserva, enlaces, recordatorios…</string>
+    <string name="new_activity_add">Añadir al Día %1$d</string>
+    <string name="plan_detail_tab_stay">Alojamiento</string>
+    <string name="plan_detail_stay_title">Dónde dormirás</string>
+    <string name="plan_detail_stay_empty">Aún no hay alojamientos.</string>
+    <string name="plan_detail_add_stay">+ Añadir alojamiento</string>
+    <string name="plan_detail_stay_checkin">Check-in</string>
+    <string name="plan_detail_stay_confirmation">Confirmación</string>
+    <string name="plan_stay_delete_title">¿Eliminar alojamiento?</string>
+    <string name="plan_stay_delete_message">“%1$s” se quitará de este plan.</string>
+    <string name="new_stay_title">Nuevo alojamiento</string>
+    <string name="new_stay_name">Nombre</string>
+    <string name="new_stay_name_hint">Nombre del hotel o posada</string>
+    <string name="new_stay_address">Dirección</string>
+    <string name="new_stay_address_hint">Calle, barrio, ciudad</string>
+    <string name="new_stay_confirmation_hint">Opcional</string>
+    <string name="new_stay_save">Añadir alojamiento</string>
+    <string name="new_stay_save_error">No se pudo guardar el alojamiento. Inténtalo de nuevo.</string>
+    <string name="plan_detail_stay_empty_value">—</string>
+    <string name="new_activity_save_error">No se pudo guardar la actividad. Inténtalo de nuevo.</string>
+    <string name="edit_activity_title">Editar actividad</string>
+    <string name="edit_stay_title">Editar alojamiento</string>
+    <string name="edit_save_changes">Guardar cambios</string>
 </resources>

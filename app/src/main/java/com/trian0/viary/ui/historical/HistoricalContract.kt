@@ -7,6 +7,7 @@ interface HistoricalContract {
 
     data class HistoricalUiState(
         val lastCheckpoints: Map<String, Checkpoint?> = emptyMap(),
+        val totalSpent: Map<String, Double> = emptyMap(),
     ) : MviInterfaces.UiState
 
     sealed class HistoricalIntent : MviInterfaces.UiIntent

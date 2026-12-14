@@ -24,9 +24,27 @@ import com.trian0.viary.ui.navigation.AppNavigation
 import com.trian0.viary.ui.navigation.BottomNavigation
 import com.trian0.viary.ui.navigation.NavigationItem
 import com.trian0.viary.ui.theme.Tertiary90
+import com.trian0.viary.ui.theme.Travel
 
 private val screensWithoutBottomBar = setOf(
     NavigationItem.Splash.route,
+    NavigationItem.Checkpoint.route,
+    NavigationItem.ViaryDetails.route,
+    NavigationItem.PlanDetail.route,
+    NavigationItem.PlanDay.route,
+    NavigationItem.Create.route,
+    NavigationItem.CreateFromPlan.route,
+)
+
+private val travelStyledScreens = setOf(
+    NavigationItem.Home.route,
+    NavigationItem.Plans.route,
+    NavigationItem.Historical.route,
+    NavigationItem.PlanDetail.route,
+    NavigationItem.PlanDay.route,
+    NavigationItem.Create.route,
+    NavigationItem.CreateFromPlan.route,
+    NavigationItem.Checkpoint.route,
     NavigationItem.ViaryDetails.route,
 )
 
@@ -41,23 +59,25 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
     RequestNotificationPermission()
 
     val showBottomBar = currentRoute !in screensWithoutBottomBar
+    val isFullBleed = currentRoute == NavigationItem.Splash.route || currentRoute == NavigationItem.Checkpoint.route ||
+        currentRoute == NavigationItem.ViaryDetails.route
+    val screenBackground = if (currentRoute in travelStyledScreens) Travel.Background else Tertiary90.copy(alpha = 0.3f)
     Scaffold(
-        // Exposes testTags as resource ids so UiAutomator journeys in :baselineprofile can find them
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        containerColor = Tertiary90.copy(alpha = 0.3f),
+        containerColor = screenBackground,
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .background(Tertiary90.copy(alpha = 0.3f))
+                .padding(if (isFullBleed) PaddingValues() else innerPadding)
+                .background(screenBackground)
         ) {
             AppNavigation(
                 viewModel = viewModel,
                 navController = navController,
                 paddingValues = PaddingValues(
-                    bottom = if (showBottomBar) 96.dp else 0.dp
+                    bottom = if (showBottomBar) 100.dp else 0.dp
                 )
             )
 
@@ -65,7 +85,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(start = 24.dp, end = 24.dp, bottom = 16.dp, top = 0.dp)
+                        .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
                 ) {
                     BottomNavigation(
                         navController = navController,

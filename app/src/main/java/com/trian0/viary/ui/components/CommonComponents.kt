@@ -1,9 +1,6 @@
 package com.trian0.viary.ui.components
 
-import android.net.Uri
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -13,60 +10,41 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocationOff
-import androidx.compose.material.icons.outlined.AddAPhoto
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.outlined.LocationOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardColors
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import androidx.compose.ui.window.Dialog
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.trian0.viary.R
+import com.trian0.viary.ui.plans.components.TravelPrimaryButton
+import com.trian0.viary.ui.theme.Travel
+import com.trian0.viary.ui.theme.TravelType
 import com.trian0.viary.ui.theme.Neutral90
-import com.trian0.viary.ui.theme.Primary100
-import com.trian0.viary.ui.theme.Primary20
-import com.trian0.viary.ui.theme.Primary50
-import com.trian0.viary.ui.theme.Primary80
-import com.trian0.viary.ui.theme.Secondary90
 import com.trian0.viary.ui.theme.White
-import java.io.File
 
 @Composable
 fun SuccessDialog(
@@ -77,59 +55,13 @@ fun SuccessDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit = {},
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
-        containerColor = White,
-        tonalElevation = 8.dp,
-        icon = {
-            val shadowColor = Primary80
-            val shadowElevation = 12.dp
-
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(80.dp)
-                    .padding(shadowElevation)
-                    .graphicsLayer {
-                        this.shadowElevation = shadowElevation.toPx()
-                        this.shape = CircleShape
-                        this.ambientShadowColor = shadowColor
-                        this.spotShadowColor = shadowColor
-                    }
-                    .clip(CircleShape)
-                    .background(Primary100)
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = Primary50,
-                    modifier = Modifier.size(40.dp)
-                )
-            }
-        },
-
-        title = {
-            Text(
-                textAlign = TextAlign.Center,
-                text = labelTitle,
-                style = MaterialTheme.typography.headlineMedium
-            )
-        },
-
-        text = {
-            Text(
-                text = labelSubtitle,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Primary20
-            )
-        },
-
-        confirmButton = {
-            ViaryButton(modifier = Modifier, labelConfirm, onClicked = onConfirm)
-        },
+    TravelDialog(
+        icon = icon,
+        title = labelTitle,
+        subtitle = labelSubtitle,
+        confirmLabel = labelConfirm,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }
 
@@ -141,60 +73,70 @@ fun ErrorDialog(
     labelConfirm: Int = R.string.dialog_error_button_label,
     onDismiss: () -> Unit = {},
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
-        containerColor = White,
-        tonalElevation = 8.dp,
-        icon = {
-            val shadowColor = Primary80
-            val shadowElevation = 12.dp
+    TravelDialog(
+        icon = icon,
+        title = stringResource(labelTitle),
+        subtitle = stringResource(labelSubtitle),
+        confirmLabel = stringResource(labelConfirm),
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+    )
+}
 
+@Composable
+private fun TravelDialog(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(34.dp))
+                .background(White)
+                .padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(80.dp)
-                    .padding(shadowElevation)
-                    .graphicsLayer {
-                        this.shadowElevation = shadowElevation.toPx()
-                        this.shape = CircleShape
-                        this.ambientShadowColor = shadowColor
-                        this.spotShadowColor = shadowColor
-                    }
+                    .size(72.dp)
                     .clip(CircleShape)
-                    .background(Primary100)
+                    .background(Travel.Peach),
             ) {
                 Icon(
-                    icon,
+                    imageVector = icon,
                     contentDescription = null,
-                    tint = Primary50,
-                    modifier = Modifier.size(32.dp)
+                    tint = Travel.PeachText,
+                    modifier = Modifier.size(34.dp),
                 )
             }
-        },
-
-        title = {
             Text(
+                text = title,
+                style = TravelType.SheetTitle,
+                color = Travel.Ink,
                 textAlign = TextAlign.Center,
-                text = stringResource(labelTitle),
-                style = MaterialTheme.typography.headlineMedium
+                modifier = Modifier.padding(top = 18.dp),
             )
-        },
-
-        text = {
             Text(
-                text = stringResource(labelSubtitle),
+                text = subtitle,
+                style = TravelType.Subtitle,
+                color = Travel.Muted,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Primary20
+                modifier = Modifier.padding(top = 8.dp),
             )
-        },
-
-        confirmButton = {
-            ViaryButton(modifier = Modifier, stringResource(labelConfirm), onClicked = onDismiss)
-        },
-    )
+            TravelPrimaryButton(
+                label = confirmLabel,
+                onClick = onConfirm,
+                icon = Icons.Rounded.Check,
+                modifier = Modifier.padding(top = 24.dp),
+            )
+        }
+    }
 }
 
 @Composable
@@ -271,126 +213,6 @@ fun RequestNotificationPermission() {
     LaunchedEffect(locationState.status.isGranted) {
         if (locationState.status.isGranted && !notificationState.status.isGranted) {
             notificationState.launchPermissionRequest()
-        }
-    }
-}
-
-@Composable
-fun ImagePicker(
-    modifier: Modifier = Modifier,
-    label: String,
-    imageSelectedTitle: String,
-    imageSelectedSubtitle: String,
-    onImageSelected: (Uri) -> Unit,
-    currentImagePath: String? = null,
-) {
-    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
-
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let {
-            selectedImageUri = it
-            onImageSelected(it)
-        }
-    }
-
-    val displayModel: Any? = selectedImageUri ?: currentImagePath?.let { File(it) }
-
-    Column(
-        modifier = modifier
-            .wrapContentSize()
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardColors(
-                containerColor = Secondary90,
-                contentColor = Primary20,
-                disabledContainerColor = Secondary90,
-                disabledContentColor = Primary20
-            ),
-            onClick = { launcher.launch("image/*") }
-        ) {
-            if (displayModel != null) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    AsyncImage(
-                        model = displayModel,
-                        contentDescription = "Imagem selecionada",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(100.dp)
-                            .align(Alignment.BottomCenter)
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Transparent,
-                                        Color.Black.copy(alpha = 0.5f)
-                                    )
-                                )
-                            )
-                    )
-
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                    ) {
-                        Text(
-                            text = imageSelectedTitle,
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = Color.White,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Text(
-                            text = imageSelectedSubtitle,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White.copy(alpha = 0.8f)
-                        )
-                    }
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            modifier = Modifier
-                                .size(60.dp)
-                                .background(Primary100.copy(alpha = 0.5f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.AddAPhoto,
-                                contentDescription = "Adicionar imagem",
-                                modifier = Modifier.size(30.dp),
-                                tint = Primary20
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Text(
-                            text = stringResource(R.string.create_screen_image_picker_subtitle),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Primary20
-                        )
-                    }
-                }
-            }
         }
     }
 }
