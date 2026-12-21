@@ -1,20 +1,23 @@
 package com.trian0.viary.ui.home
 
 import android.util.Log
-import app.cash.turbine.test
 import com.trian0.viary.MainDispatcherRule
 import com.trian0.viary.data.database.entities.ViaryEntity
+import com.trian0.viary.data.database.entities.CheckpointEntity
 import com.trian0.viary.data.models.Checkpoint
 import com.trian0.viary.data.models.Viary
+import com.trian0.viary.data.models.ViaryWithCheckpoints
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.helpers.LocationHelper
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -60,7 +63,7 @@ class HomeViewModelTest {
         every { Log.d(any(), any()) } returns 0
         every { Log.e(any(), any(), any()) } returns 0
         every { FirebaseCrashlytics.getInstance() } returns mockk(relaxed = true)
-        every { repository.viaryInProgress } returns flowOf(null)
+        every { repository.viaryInProgressWithCheckpoints } returns flowOf(null)
         every { repository.allCompleted } returns flowOf(emptyList())
     }
 
@@ -77,173 +80,111 @@ class HomeViewModelTest {
         )
     }
 
+    private val state get() = viewModel.uiState.value
+
+    private fun inProgress(entity: ViaryEntity = fakeViaryEntity, vararg stops: CheckpointEntity) =
+        ViaryWithCheckpoints(entity, stops.toList())
+
+    private fun completed(id: String, km: Float) =
+        fakeViaryEntity.copy(id = id, kmEnd = km, status = Viary.ViaryStatus.COMPLETED)
+
     @Test
-    fun `init - sem viary em andamento, deve definir isLoading como false`() = runTest {
+    fun `sem viary em andamento, deve definir isLoading como false`() = runTest {
         createViewModel()
 
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
-            viewModel.init()
-            val state = awaitItem() // estado pós-init
-            assertNull(state.viaryInProgress)
-            assertFalse(state.isLoading)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertNull(state.viaryInProgress)
+        assertFalse(state.isLoading)
     }
 
     @Test
-    fun `init - com viary em andamento, deve carregar viary e checkpoints`() = runTest {
-        val fakeCheckpoint = Checkpoint(viaryId = "viary-1", placeName = "Parada 1")
-        every { repository.viaryInProgress } returns flowOf(fakeViaryEntity)
-        coEvery { repository.getCheckpointsByViaryId("viary-1") } returns listOf(fakeCheckpoint)
+    fun `com viary em andamento, deve carregar viary e checkpoints`() = runTest {
+        val stop = CheckpointEntity(viaryId = "viary-1", placeName = "Parada 1")
+        every { repository.viaryInProgressWithCheckpoints } returns flowOf(inProgress(stops = arrayOf(stop)))
         createViewModel()
 
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
-            viewModel.init()
-            val state = awaitItem() // estado pós-init
-            assertEquals("Viagem Teste", state.viaryInProgress?.name)
-            assertEquals(1, state.checkpoints.size)
-            assertFalse(state.isLoading)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals("Viagem Teste", state.viaryInProgress?.name)
+        assertEquals(1, state.checkpoints.size)
+        assertFalse(state.isLoading)
     }
 
     @Test
-    fun `init - allCompleted e um Flow que nunca completa, mas o init deve concluir mesmo assim`() = runTest {
-        // dao.getAllCompleted() no Room retorna um Flow que fica vivo pra sempre (nunca completa),
-        // diferente de flowOf() usado nos outros testes. Regressao para bug em que o collect desse
-        // Flow, se ficasse antes do carregamento inicial no mesmo bloco, travava o init() pra sempre.
-        val neverCompletingFlow = MutableSharedFlow<List<ViaryEntity>>()
-        every { repository.viaryInProgress } returns flowOf(fakeViaryEntity)
-        every { repository.allCompleted } returns neverCompletingFlow
-        coEvery { repository.getCheckpointsByViaryId("viary-1") } returns emptyList()
+    fun `total, maior distancia e ultima viagem derivam das listas`() = runTest {
+        val checkpoint = Checkpoint(viaryId = "a", placeName = "Ubatuba")
+        every { repository.viaryInProgressWithCheckpoints } returns flowOf(inProgress())
+        every { repository.allCompleted } returns flowOf(listOf(completed("a", 10f), completed("b", 42f)))
+        coEvery { repository.getCheckpointsByViaryId("a") } returns listOf(checkpoint)
         createViewModel()
 
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
-            viewModel.init()
-            val state = awaitItem() // estado pós-init
-
-            assertEquals("Viagem Teste", state.viaryInProgress?.name)
-            assertFalse(state.isLoading)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(3, state.totalViary)
+        assertEquals(42f, state.greaterDistance)
+        assertEquals("a", state.lastCompletedViary?.id)
+        assertEquals("Ubatuba", state.lastCompletedCheckpoint?.placeName)
     }
 
     @Test
-    fun `init - quando repository lanca excecao, deve mostrar dialog de erro`() = runTest {
-        every { repository.viaryInProgress } throws RuntimeException("erro de banco")
+    fun `distanceTraveled acompanha o kmEnd gravado pelo servico de rastreio`() = runTest {
+        val viaryFlow = MutableStateFlow(inProgress())
+        every { repository.viaryInProgressWithCheckpoints } returns viaryFlow
         createViewModel()
 
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
-            viewModel.init()
-            val state = awaitItem() // estado de erro
-            assertTrue(state.showInitErrorDialog)
-            assertFalse(state.isLoading)
-            cancelAndIgnoreRemainingEvents()
-        }
+        viaryFlow.value = inProgress(fakeViaryEntity.copy(kmEnd = 1.5f))
+
+        assertEquals(1.5f, state.distanceTraveled)
     }
 
     @Test
-    fun `OnFinishViary - quando sucesso, deve limpar viaryInProgress e recalcular total e maior distancia`() = runTest {
-        every { repository.viaryInProgress } returns flowOf(fakeViaryEntity)
-        coEvery { repository.getTotalViary() } returns 1
-        coEvery { repository.getGreaterDistance() } returns 0f
+    fun `lista de concluidas repetida nao consulta o ultimo checkpoint de novo`() = runTest {
+        val completedFlow = MutableSharedFlow<List<ViaryEntity>>(replay = 1)
+        val trips = listOf(completed("a", 10f))
+        completedFlow.tryEmit(trips)
+        every { repository.allCompleted } returns completedFlow
         createViewModel()
 
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
-            viewModel.init()
-            awaitItem() // estado pós-init
+        completedFlow.emit(trips.map { it.copy() })
 
-            coEvery { repository.getTotalViary() } returns 2
-            coEvery { repository.getGreaterDistance() } returns 42f
-
-            viewModel.onIntent(HomeContract.HomeIntent.OnFinishViary)
-            val state = expectMostRecentItem() // estado final após conclusão
-            assertNull(state.viaryInProgress)
-            assertFalse(state.isLoading)
-            assertEquals(2, state.totalViary)
-            assertEquals(42f, state.greaterDistance)
-            cancelAndIgnoreRemainingEvents()
-        }
+        coVerify(exactly = 1) { repository.getCheckpointsByViaryId("a") }
     }
 
     @Test
-    fun `OnFinishViary - quando repository lanca excecao, deve mostrar dialog de erro`() = runTest {
-        coEvery { repository.finishViary(any(), any(), any(), any(), any()) } throws RuntimeException("falha ao finalizar")
+    fun `erro na carga mostra o dialog e fechar recarrega`() = runTest {
+        every { repository.viaryInProgressWithCheckpoints } throws RuntimeException("erro de banco")
         createViewModel()
 
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
+        assertTrue(state.showInitErrorDialog)
+        assertFalse(state.isLoading)
 
-            viewModel.onIntent(HomeContract.HomeIntent.OnFinishViary)
-            val state = expectMostRecentItem() // estado após falha
-            assertTrue(state.showFinishErrorDialog)
-            assertFalse(state.isLoading)
-            cancelAndIgnoreRemainingEvents()
-        }
+        every { repository.viaryInProgressWithCheckpoints } returns flowOf(inProgress())
+        viewModel.onIntent(HomeContract.HomeIntent.OnDismissInitErrorDialog)
+
+        assertFalse(state.showInitErrorDialog)
+        assertEquals("Viagem Teste", state.viaryInProgress?.name)
     }
 
     @Test
-    fun `OnDismissFinishErrorDialog - deve fechar o dialog de erro de finalizacao`() = runTest {
+    fun `OnFinishViary com sucesso deve encerrar o loading e refletir o banco`() = runTest {
+        val viaryFlow = MutableStateFlow<ViaryWithCheckpoints?>(inProgress())
+        every { repository.viaryInProgressWithCheckpoints } returns viaryFlow
+        coEvery { repository.finishViary(any(), any(), any(), any(), any()) } answers { viaryFlow.value = null }
+        createViewModel()
+
+        viewModel.onIntent(HomeContract.HomeIntent.OnFinishViary)
+
+        assertNull(state.viaryInProgress)
+        assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun `OnFinishViary com falha deve mostrar o dialog e permitir fechar`() = runTest {
         coEvery { repository.finishViary(any(), any(), any(), any(), any()) } throws RuntimeException("falha")
         createViewModel()
 
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
+        viewModel.onIntent(HomeContract.HomeIntent.OnFinishViary)
 
-            viewModel.onIntent(HomeContract.HomeIntent.OnFinishViary)
-            val errorState = expectMostRecentItem()
-            assertTrue(errorState.showFinishErrorDialog)
+        assertTrue(state.showFinishErrorDialog)
+        assertFalse(state.isLoading)
 
-            viewModel.onIntent(HomeContract.HomeIntent.OnDismissFinishErrorDialog)
-            val dismissedState = awaitItem()
-            assertFalse(dismissedState.showFinishErrorDialog)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
+        viewModel.onIntent(HomeContract.HomeIntent.OnDismissFinishErrorDialog)
 
-    @Test
-    fun `OnDismissInitErrorDialog - deve fechar o dialog e recarregar os dados`() = runTest {
-        every { repository.viaryInProgress } throws RuntimeException("erro")
-        createViewModel()
-
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
-            viewModel.init()
-            val errorState = awaitItem()
-            assertTrue(errorState.showInitErrorDialog)
-
-            every { repository.viaryInProgress } returns flowOf(null)
-
-            viewModel.onIntent(HomeContract.HomeIntent.OnDismissInitErrorDialog)
-            val restoredState = awaitItem() // setState dentro do handleIntent
-            assertFalse(restoredState.showInitErrorDialog)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `distanceTraveled - acompanha o kmEnd gravado pelo servico de rastreio`() = runTest {
-        val viaryFlow = MutableSharedFlow<ViaryEntity?>(replay = 1)
-        viaryFlow.tryEmit(fakeViaryEntity)
-        every { repository.viaryInProgress } returns viaryFlow
-        coEvery { repository.getCheckpointsByViaryId(any()) } returns emptyList()
-        createViewModel()
-
-        viewModel.uiState.test {
-            awaitItem() // estado inicial
-            viewModel.init()
-            awaitItem() // estado pós-init (viary carregado)
-
-            viaryFlow.emit(fakeViaryEntity.copy(kmEnd = 1.5f))
-
-            val state = awaitItem()
-            assertEquals(1.5f, state.distanceTraveled)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertFalse(state.showFinishErrorDialog)
     }
 }

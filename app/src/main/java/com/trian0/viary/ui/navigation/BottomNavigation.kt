@@ -58,8 +58,8 @@ fun BottomNavigation(
                 onClick = {
                     navController.navigate(item.route) {
                         launchSingleTop = true
-                        restoreState = true
-                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                        popUpTo(NavigationItem.Home.route) { saveState = true }
+                        restoreState = item != actionItem
                     }
                 },
                 icon = item.icon,

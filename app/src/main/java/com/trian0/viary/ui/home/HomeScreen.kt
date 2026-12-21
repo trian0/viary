@@ -50,10 +50,6 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val country by mainViewModel.country.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        viewModel.init()
-    }
-
     if (uiState.showFinishErrorDialog) {
         ErrorDialog(
             labelSubtitle = R.string.dialog_error_finish_home_screen_subtitle,

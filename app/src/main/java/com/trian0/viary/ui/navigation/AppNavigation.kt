@@ -27,10 +27,8 @@ fun AppNavigation(
     navController: NavHostController,
     paddingValues: PaddingValues
 ) {
-    fun leaveCreate(createRoute: String) {
-        navController.navigate(NavigationItem.Home.route) {
-            popUpTo(createRoute) { inclusive = true }
-        }
+    fun backToHome() {
+        navController.popBackStack(NavigationItem.Home.route, inclusive = false)
     }
 
     NavHost(
@@ -53,14 +51,10 @@ fun AppNavigation(
             HomeScreen(
                 mainViewModel = viewModel,
                 onNavigateCheckpoint = {
-                    navController.navigate(NavigationItem.Checkpoint.route) {
-                        popUpTo(NavigationItem.Home.route) { inclusive = true }
-                    }
+                    navController.navigate(NavigationItem.Checkpoint.route) { launchSingleTop = true }
                 },
                 onNavigateCreate = {
-                    navController.navigate(NavigationItem.Create.route) {
-                        popUpTo(NavigationItem.Home.route) { inclusive = true }
-                    }
+                    navController.navigate(NavigationItem.Create.route) { launchSingleTop = true }
                 },
                 onNavigateHistorical = {
                     navController.navigate(NavigationItem.Historical.route)
@@ -73,7 +67,7 @@ fun AppNavigation(
         composable(NavigationItem.Create.route) {
             CreateScreen(
                 mainViewModel = viewModel,
-                onNavigateBack = { leaveCreate(NavigationItem.Create.route) }
+                onNavigateBack = ::backToHome
             )
         }
         composable(
@@ -82,7 +76,7 @@ fun AppNavigation(
         ) {
             CreateScreen(
                 mainViewModel = viewModel,
-                onNavigateBack = { leaveCreate(NavigationItem.CreateFromPlan.route) }
+                onNavigateBack = ::backToHome
             )
         }
         composable(NavigationItem.Plans.route) {
@@ -142,11 +136,7 @@ fun AppNavigation(
         composable(NavigationItem.Checkpoint.route) {
             CheckpointScreen(
                 mainViewModel = viewModel,
-                onNavigateBack = {
-                    navController.navigate(NavigationItem.Home.route) {
-                        popUpTo(NavigationItem.Checkpoint.route) { inclusive = true }
-                    }
-                }
+                onNavigateBack = ::backToHome
             )
         }
     }

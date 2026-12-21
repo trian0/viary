@@ -19,3 +19,5 @@
 
 - Antes de reescrever ou mudar o visual de um componente exportado (ex.: `HomeScreenSkeleton`), busque os usos com grep. O Histórico usava o skeleton da Home e passou a mostrar o layout da Home ao carregar. Componente de uma tela que outra tela reaproveita deve ser duplicado ou parametrizado antes de mudar.
 - Depois de `adb shell pm clear com.trian0.viary` o `SeedBenchmarkDataReceiver` responde `result=0` e não semeia nada (o receiver só funciona após reinstalar). A sequência que funciona: `installNonMinifiedRelease`, conceder as permissões e só então o broadcast do seed (`result=-1` = ok). No Git Bash use `MSYS_NO_PATHCONV=1` nos caminhos `/sdcard`, senão o adb recebe `C:/Program Files/Git/sdcard`.
+- `popUpTo(graph.startDestinationId)` não serve aqui: o start é a Splash, que sai da pilha, e o `popUpTo` é ignorado em silêncio (60 trocas de aba deixaram 62 telas e ViewModels vivos). A raiz é a Home; use `popUpTo(NavigationItem.Home.route)` e não remova a Home da pilha.
+- ViewModel não deve expor `init()` chamado por `LaunchedEffect`: cada volta à tela abre outro coletor. Colete os Flows no bloco `init {}`.

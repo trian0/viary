@@ -3,19 +3,20 @@ package com.trian0.viary.ui.home
 import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.trian0.viary.data.models.Checkpoint
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.data.repositories.toViary
 import com.trian0.viary.helpers.LocationHelper
 import com.trian0.viary.mvi.BaseViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectIndexed
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
@@ -28,7 +29,11 @@ class HomeViewModel(
         private const val TAG = "HomeViewModel"
     }
 
-    private var distanceJob: Job? = null
+    private var observeJob: Job? = null
+
+    init {
+        observeTrips()
+    }
 
     override fun createInitialState(): HomeContract.HomeUiState = HomeContract.HomeUiState()
 
@@ -46,112 +51,72 @@ class HomeViewModel(
 
             is HomeContract.HomeIntent.OnDismissInitErrorDialog -> {
                 setState { copy(showInitErrorDialog = false, isLoading = true) }
-                init()
+                observeTrips()
             }
         }
     }
 
-    fun init() {
-        Log.d(TAG, "init: ")
-
-        observeDistance()
-
-        viewModelScope.launch(ioDispatcher) {
+    private fun observeTrips() {
+        observeJob?.cancel()
+        observeJob = viewModelScope.launch(ioDispatcher) {
             try {
-                val viary = repository.viaryInProgress.first()?.toViary()
-                val totalViary = repository.getTotalViary()
-                val greaterDistance = repository.getGreaterDistance()
+                val completed = repository.allCompleted
+                    .distinctUntilChanged()
+                    .map { entities ->
+                        val last = entities.firstOrNull()?.toViary()
+                        CompletedTrips(
+                            count = entities.size,
+                            greaterDistance = entities.maxOfOrNull { it.kmEnd },
+                            last = last,
+                            lastCheckpoint = last?.let {
+                                repository.getCheckpointsByViaryId(it.id).lastOrNull()
+                            },
+                        )
+                    }
 
-                val checkpoints = if (viary != null) {
-                    repository.getCheckpointsByViaryId(viary.id)
-                } else emptyList()
-
-                setState {
-                    copy(
-                        viaryInProgress = viary,
-                        distanceTraveled = viary?.kmEnd ?: 0f,
-                        checkpoints = checkpoints,
-                        totalViary = totalViary,
-                        isLoading = false,
-                        greaterDistance = greaterDistance,
-                    )
-                }
-
+                combine(repository.viaryInProgressWithCheckpoints, completed, ::Pair)
+                    .collectIndexed { index, (inProgress, trips) ->
+                        val viary = inProgress?.toViary()
+                        setState {
+                            copy(
+                                viaryInProgress = viary,
+                                distanceTraveled = viary?.kmEnd ?: 0f,
+                                checkpoints = viary?.checkpoints.orEmpty(),
+                                totalViary = trips.count + if (viary != null) 1 else 0,
+                                greaterDistance = trips.greaterDistance,
+                                lastCompletedViary = trips.last,
+                                lastCompletedCheckpoint = trips.lastCheckpoint,
+                                isLoading = index != 0 && isLoading,
+                            )
+                        }
+                    }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(e)
                 e.printStackTrace()
                 setState { copy(isLoading = false, showInitErrorDialog = true) }
             }
         }
-
-        viewModelScope.launch(ioDispatcher) {
-            repository.allCompleted.collect { entities ->
-                try {
-                    val last = entities.firstOrNull()?.toViary()
-                    val lastCheckpoint = if (last != null)
-                        repository.getCheckpointsByViaryId(last.id).lastOrNull()
-                    else null
-
-                    setState {
-                        copy(
-                            lastCompletedViary = last,
-                            lastCompletedCheckpoint = lastCheckpoint,
-                        )
-                    }
-                } catch (e: Exception) {
-                    FirebaseCrashlytics.getInstance().recordException(e)
-                    e.printStackTrace()
-                }
-            }
-        }
-    }
-
-    private fun observeDistance() {
-        distanceJob?.cancel()
-        distanceJob = viewModelScope.launch(ioDispatcher) {
-            try {
-                repository.viaryInProgress.mapNotNull { it?.kmEnd }
-                    .distinctUntilChanged()
-                    .collect { km -> setState { copy(distanceTraveled = km) } }
-            } catch (e: Exception) {
-                FirebaseCrashlytics.getInstance().recordException(e)
-                e.printStackTrace()
-            }
-        }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        distanceJob?.cancel()
     }
 
     private fun finishViary() {
         Log.d(TAG, "finishViary:")
-        showLoading()
+        setState { copy(isLoading = true) }
 
         viewModelScope.launch {
             try {
-                val state = currentState
+                val viaryId = currentState.viaryInProgress?.id ?: ""
                 val currentLocation = locationHelper.getCurrentLocation()
 
                 repository.finishViary(
-                    viaryId = state.viaryInProgress?.id ?: "",
+                    viaryId = viaryId,
                     status = Viary.ViaryStatus.COMPLETED,
                     latitude = currentLocation?.latitude ?: 0.0,
                     longitude = currentLocation?.longitude ?: 0.0
                 )
 
-                val totalViary = repository.getTotalViary()
-                val greaterDistance = repository.getGreaterDistance()
-
-                setState {
-                    copy(
-                        isLoading = false,
-                        viaryInProgress = null,
-                        totalViary = totalViary,
-                        greaterDistance = greaterDistance,
-                    )
-                }
+                setState { copy(isLoading = false) }
             } catch (e: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(e)
                 e.printStackTrace()
@@ -160,8 +125,10 @@ class HomeViewModel(
         }
     }
 
-    private fun showLoading() {
-        Log.d(TAG, "showLoading: ")
-        setState { copy(isLoading = true) }
-    }
+    private class CompletedTrips(
+        val count: Int,
+        val greaterDistance: Float?,
+        val last: Viary?,
+        val lastCheckpoint: Checkpoint?,
+    )
 }
