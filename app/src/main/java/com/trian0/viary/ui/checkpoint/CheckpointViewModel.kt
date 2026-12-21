@@ -41,14 +41,6 @@ class CheckpointViewModel(
         }
 
         viewModelScope.launch {
-            locationHelper.locationUpdates(LOCATION_INTERVAL_MS)
-                .catch { Log.d(TAG, "Sem localizacao ao vivo", it) }
-                .collect { location ->
-                    setState { copy(currentLocation = GeoPoint(location.latitude, location.longitude)) }
-                }
-        }
-
-        viewModelScope.launch {
             try {
                 val viary = repository.viaryInProgress.first()?.toViary()
                 val accumulated = repository.getCheckpointsByViaryId(viary?.id ?: "")
@@ -71,6 +63,14 @@ class CheckpointViewModel(
                 e.printStackTrace()
             }
         }
+    }
+
+    suspend fun followLocation() {
+        locationHelper.locationUpdates(LOCATION_INTERVAL_MS)
+            .catch { Log.d(TAG, "Sem localizacao ao vivo", it) }
+            .collect { location ->
+                setState { copy(currentLocation = GeoPoint(location.latitude, location.longitude)) }
+            }
     }
 
     override fun createInitialState() = CheckpointContract.CheckpointUiState()

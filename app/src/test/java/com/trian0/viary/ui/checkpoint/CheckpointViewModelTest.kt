@@ -137,6 +137,7 @@ class CheckpointViewModelTest {
         every { locationHelper.locationUpdates(any()) } returns flowOf(fakeLocation(-23.5, -46.6))
         coEvery { locationHelper.getCurrentLocation() } returns fakeLocation(10.0, 20.0)
         createViewModel()
+        viewModel.followLocation()
         viewModel.onIntent(CheckpointContract.CheckpointIntent.OnCheckpointNameChanged("Parada 1"))
         viewModel.onIntent(CheckpointContract.CheckpointIntent.OnCheckpointBudgetChanged("5000"))
 
@@ -146,9 +147,10 @@ class CheckpointViewModelTest {
     }
 
     @Test
-    fun `locationUpdates - deve guardar a posicao ao vivo no estado para o mapa`() = runTest {
+    fun `followLocation - deve guardar a posicao ao vivo no estado para o mapa`() = runTest {
         every { locationHelper.locationUpdates(any()) } returns flowOf(fakeLocation(-23.5, -46.6))
         createViewModel()
+        viewModel.followLocation()
 
         assertEquals(GeoPoint(-23.5, -46.6), viewModel.currentState.currentLocation)
     }

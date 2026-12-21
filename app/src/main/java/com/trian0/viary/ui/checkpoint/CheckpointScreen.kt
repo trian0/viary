@@ -51,7 +51,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.trian0.viary.MainViewModel
 import com.trian0.viary.R
 import com.trian0.viary.data.models.GeoPoint
@@ -93,11 +96,15 @@ fun CheckpointScreen(
 
     val uiState by viewModel.uiState.collectAsState()
 
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner, viewModel) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followLocation() }
+    }
+
     val initial = viewModel.currentState
     val checkpointName = rememberTextFieldState(initialText = initial.checkpointName)
     val checkpointBudget = rememberTextFieldState(initialText = initial.checkpointBudget)
 
-    // snapshotFlow keeps the text reads out of composition, so typing doesn't recompose the screen
     LaunchedEffect(checkpointName, checkpointBudget) {
         launch {
             snapshotFlow { checkpointName.text.toString() }.collect {
