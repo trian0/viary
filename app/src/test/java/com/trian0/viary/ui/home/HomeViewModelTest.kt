@@ -12,6 +12,7 @@ import com.trian0.viary.helpers.LocationHelper
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -171,6 +172,18 @@ class HomeViewModelTest {
 
         assertNull(state.viaryInProgress)
         assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun `OnFinishViary entrega o lote pendente antes de concluir a viagem`() = runTest {
+        createViewModel()
+
+        viewModel.onIntent(HomeContract.HomeIntent.OnFinishViary)
+
+        coVerifyOrder {
+            locationHelper.flushTracking()
+            repository.finishViary(any(), any(), any(), any(), any())
+        }
     }
 
     @Test

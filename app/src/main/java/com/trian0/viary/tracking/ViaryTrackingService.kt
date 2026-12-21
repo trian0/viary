@@ -7,8 +7,10 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -42,6 +44,19 @@ class ViaryTrackingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var trackingJob: Job? = null
 
+    @Volatile
+    private var distanceKm = 0f
+    private var notifiedText: String? = null
+
+    private val openApp by lazy {
+        PendingIntent.getActivity(
+            this,
+            0,
+            packageManager.getLaunchIntentForPackage(packageName),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -53,11 +68,12 @@ class ViaryTrackingService : Service() {
         )
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
-            buildNotification(0f),
+            buildNotification(notificationText()),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
         )
 
@@ -95,9 +111,9 @@ class ViaryTrackingService : Service() {
         )
         updateNotification(savedDistance)
 
-        locationHelper.locationUpdates().collect { location ->
+        locationHelper.trackingBatches().collect { batch ->
             try {
-                val next = distanceTracker.next(state, location)
+                val next = batch.locations.fold(state, distanceTracker::next)
 
                 if (next.totalDistanceKm != state.totalDistanceKm) {
                     repository.updateDistanceTraveled(viaryId, next.totalDistanceKm)
@@ -108,30 +124,31 @@ class ViaryTrackingService : Service() {
             } catch (e: Exception) {
                 Log.e(TAG, "erro ao processar atualizacao de localizacao", e)
                 FirebaseCrashlytics.getInstance().recordException(e)
+            } finally {
+                batch.processed?.complete(Unit)
             }
         }
     }
 
-    private fun updateNotification(distanceKm: Float) {
+    private fun updateNotification(totalKm: Float) {
+        distanceKm = totalKm
+        val text = notificationText()
+        if (text == notifiedText) return
+
         getSystemService(NotificationManager::class.java)
-            .notify(NOTIFICATION_ID, buildNotification(distanceKm))
+            .notify(NOTIFICATION_ID, buildNotification(text))
+        notifiedText = text
     }
 
-    private fun buildNotification(distanceKm: Float): Notification {
-        val openApp = PendingIntent.getActivity(
-            this,
-            0,
-            packageManager.getLaunchIntentForPackage(packageName),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+    private fun notificationText() =
+        "${getString(R.string.home_screen_viary_in_progress_title)} · " +
+            getString(R.string.home_screen_distance, distanceKm)
 
+    private fun buildNotification(text: String): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher_monochrome)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(
-                "${getString(R.string.home_screen_viary_in_progress_title)} · " +
-                    getString(R.string.home_screen_distance, distanceKm)
-            )
+            .setContentText(text)
             .setContentIntent(openApp)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

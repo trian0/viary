@@ -108,6 +108,7 @@ class HomeViewModel(
             try {
                 val viaryId = currentState.viaryInProgress?.id ?: ""
                 val currentLocation = locationHelper.getCurrentLocation()
+                locationHelper.flushTracking()
 
                 repository.finishViary(
                     viaryId = viaryId,
