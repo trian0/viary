@@ -8,6 +8,7 @@ import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.mvi.BaseViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class HistoricalViewModel(
@@ -35,7 +36,7 @@ class HistoricalViewModel(
     private fun observeLastCheckpoints() {
         viewModelScope.launch(ioDispatcher) {
             try {
-                repository.allCompleted.collect { entities ->
+                repository.allCompleted.distinctUntilChanged().collect { entities ->
                     val lastCheckpoints = repository.getLastCheckpointsOfCompleted()
                     val expenseTotals = repository.getExpenseTotalsOfCompleted()
                     val ids = entities.map { it.id }

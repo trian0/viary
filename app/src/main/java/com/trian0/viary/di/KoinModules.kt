@@ -11,6 +11,7 @@ import com.trian0.viary.data.database.ViaryDatabase
 import com.trian0.viary.data.repositories.PlanRepository
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.helpers.DirectionsClient
+import com.trian0.viary.helpers.CountryStore
 import com.trian0.viary.helpers.IntroStore
 import com.trian0.viary.helpers.LocationHelper
 import com.trian0.viary.ui.checkpoint.CheckpointViewModel
@@ -35,6 +36,7 @@ val appModules = module {
     single { LocationHelper(androidContext()) }
     single { OkHttpClient() }
     single { IntroStore(androidContext()) }
+    single { CountryStore(androidContext()) }
     single { DirectionsClient(get(), BuildConfig.MAPBOX_ACCESS_TOKEN) }
     viewModelOf(::CreateViewModel)
     viewModelOf(::CheckpointViewModel)
@@ -47,7 +49,7 @@ val appModules = module {
     viewModel { NewStayViewModel(get()) }
     viewModel { NewPlanViewModel(get()) }
     viewModel { ViaryDetailsViewModel(get(), get(), Dispatchers.IO) }
-    viewModel { MainViewModel(get(), get(), get(), Dispatchers.IO) }
+    viewModel { MainViewModel(get(), get(), get(), get(), Dispatchers.IO) }
 }
 
 val storageModule = module {

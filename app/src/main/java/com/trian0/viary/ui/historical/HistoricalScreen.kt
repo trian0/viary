@@ -71,7 +71,7 @@ fun HistoricalScreenView(
     onNavigateCreate: () -> Unit = {},
 ) {
     val loadState = lazyViary.loadState
-    val isLoading = loadState.refresh is LoadState.Loading
+    val isLoading = loadState.refresh is LoadState.Loading && lazyViary.itemCount == 0
     val isEmpty = lazyViary.itemCount == 0 && !isLoading
     val reachedEnd = loadState.append.endOfPaginationReached
 

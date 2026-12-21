@@ -9,6 +9,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.trian0.viary.data.models.Country
 import com.trian0.viary.data.repositories.ViaryRepository
 import com.trian0.viary.data.utils.currencySymbolFor
+import com.trian0.viary.helpers.CountryStore
 import com.trian0.viary.helpers.IntroStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -25,6 +26,8 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import java.util.Currency
+import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
 sealed class SplashNavState {
@@ -36,6 +39,7 @@ class MainViewModel(
     private val repository: ViaryRepository,
     private val httpClient: OkHttpClient,
     private val introStore: IntroStore,
+    private val countryStore: CountryStore,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
     private val _showIntro = MutableStateFlow(false)
@@ -46,7 +50,7 @@ class MainViewModel(
         private set
     var isViaryStateLoaded by mutableStateOf(false)
         private set
-    private val _currencyData = MutableStateFlow(Country())
+    private val _currencyData = MutableStateFlow(countryStore.load() ?: countryFromLocale())
     val country: StateFlow<Country> = _currencyData.asStateFlow()
 
     val keepSplashOn: StateFlow<Boolean> = _navState.map {
@@ -101,30 +105,38 @@ class MainViewModel(
     private fun fetchCountry() {
         viewModelScope.launch(ioDispatcher) {
             try {
-                val response = httpClient.newCall(
-                    Request.Builder()
-                        .url("http://ip-api.com/json/?fields=countryCode,currency")
-                        .build()
-                ).execute()
-
-                val body = response.body?.string() ?: error("Resposta vazia do servico de moeda")
+                val request = Request.Builder()
+                    .url("http://ip-api.com/json/?fields=countryCode,currency")
+                    .build()
+                val body = httpClient.newCall(request).execute().use { it.body?.string() }
+                    ?: error("Resposta vazia do servico de moeda")
                 val json = JSONObject(body)
 
                 val currency = json.getString("currency")
                 val countryCode = json.getString("countryCode")
-                val symbol = currencySymbolFor(currency, countryCode)
-
-                _currencyData.value = Country(
+                val country = Country(
                     currency = currency,
                     countryCode = countryCode,
-                    symbol = symbol,
+                    symbol = currencySymbolFor(currency, countryCode),
                     loading = false
                 )
+
+                _currencyData.value = country
+                countryStore.save(country)
             } catch (e: Exception) {
                 FirebaseCrashlytics.getInstance().recordException(e)
                 e.printStackTrace()
-                _currencyData.value = _currencyData.value.copy(loading = false)
             }
         }
     }
 }
+
+private fun countryFromLocale(locale: Locale = Locale.getDefault()): Country = runCatching {
+    val currency = Currency.getInstance(locale).currencyCode
+    Country(
+        currency = currency,
+        countryCode = locale.country,
+        symbol = currencySymbolFor(currency, locale.country),
+        loading = false,
+    )
+}.getOrDefault(Country(loading = false))

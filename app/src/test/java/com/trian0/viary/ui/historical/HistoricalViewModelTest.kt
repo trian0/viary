@@ -8,9 +8,11 @@ import com.trian0.viary.data.models.Checkpoint
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.data.repositories.ViaryRepository
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -59,6 +61,20 @@ class HistoricalViewModelTest {
     ) {
         coEvery { repository.getLastCheckpointsOfCompleted() } returns last
         coEvery { repository.getExpenseTotalsOfCompleted() } returns totals
+    }
+
+    @Test
+    fun `lista repetida nao refaz as consultas`() = runTest {
+        val completed = MutableSharedFlow<List<ViaryEntity>>(replay = 1)
+        val trips = listOf(makeEntity("v1"))
+        completed.tryEmit(trips)
+        every { repository.allCompleted } returns completed
+        stubCheckpoints()
+        viewModel = HistoricalViewModel(repository, mainDispatcherRule.testDispatcher)
+
+        completed.emit(trips.map { it.copy() })
+
+        coVerify(exactly = 1) { repository.getExpenseTotalsOfCompleted() }
     }
 
     @Test
