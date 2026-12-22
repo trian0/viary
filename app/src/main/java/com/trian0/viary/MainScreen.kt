@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.trian0.viary.ads.ProvideBannerCache
 import com.trian0.viary.ui.components.RequestLocationPermission
 import com.trian0.viary.ui.components.RequestNotificationPermission
 import com.trian0.viary.ui.navigation.AppNavigation
@@ -46,10 +47,12 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
         color = Travel.Background,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            AppNavigation(
-                viewModel = viewModel,
-                navController = navController,
-            )
+            ProvideBannerCache {
+                AppNavigation(
+                    viewModel = viewModel,
+                    navController = navController,
+                )
+            }
 
             AnimatedVisibility(
                 visible = currentRoute in bottomBarRoutes,

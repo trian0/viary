@@ -19,6 +19,7 @@ class DirectionsClient(
         private const val TAG = "DirectionsClient"
         private const val BASE_URL = "https://api.mapbox.com/directions/v5/mapbox/driving"
         const val MAX_WAYPOINTS_PER_REQUEST = 25
+        private const val CACHE_SIZE = 8
 
         fun parseRoute(json: String): List<GeoPoint> {
             val coordinates = JSONObject(json)
@@ -40,23 +41,34 @@ class DirectionsClient(
         }
     }
 
+    private val cache = object : LinkedHashMap<List<GeoPoint>, List<GeoPoint>>(CACHE_SIZE, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<List<GeoPoint>, List<GeoPoint>>) = size > CACHE_SIZE
+    }
+
     suspend fun route(waypoints: List<GeoPoint>): List<GeoPoint> {
         if (waypoints.size < 2 || accessToken.isEmpty()) return emptyList()
-        return withContext(Dispatchers.IO) {
-            try {
-                windows(waypoints).flatMapIndexed { index, window ->
-                    val leg = fetchLeg(window)
-                    if (index == 0) leg else leg.drop(1)
-                }
-            } catch (e: IOException) {
-                Log.w(TAG, "rota indisponivel: ${e.message}")
-                emptyList()
-            } catch (e: JSONException) {
-                Log.w(TAG, "resposta de rota invalida: ${e.message}")
-                emptyList()
-            }
-        }
+        synchronized(cache) { cache[waypoints] }?.let { return it }
+
+        val route = fetchRoute(waypoints)
+        if (route.isNotEmpty()) synchronized(cache) { cache[waypoints.toList()] = route }
+        return route
     }
+
+    private suspend fun fetchRoute(waypoints: List<GeoPoint>): List<GeoPoint> =
+        withContext(Dispatchers.IO) {
+        try {
+            windows(waypoints).flatMapIndexed { index, window ->
+                val leg = fetchLeg(window)
+                if (index == 0) leg else leg.drop(1)
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "rota indisponivel: ${e.message}")
+            emptyList()
+        } catch (e: JSONException) {
+            Log.w(TAG, "resposta de rota invalida: ${e.message}")
+            emptyList()
+        }
+        }
 
     private fun fetchLeg(window: List<GeoPoint>): List<GeoPoint> {
         val coordinates = window.joinToString(";") { "${it.longitude},${it.latitude}" }

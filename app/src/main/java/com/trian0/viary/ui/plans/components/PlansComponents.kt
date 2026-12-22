@@ -1,5 +1,6 @@
 package com.trian0.viary.ui.plans.components
 
+import android.view.ViewGroup
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,9 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -45,18 +46,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation.NavBackStackEntry
 import coil.compose.AsyncImage
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
-import com.trian0.viary.BuildConfig
 import com.trian0.viary.R
 import com.trian0.viary.ads.AdsConsentManager
+import com.trian0.viary.ads.LocalBannerCache
 import com.trian0.viary.data.database.entities.PlanEntity
-import com.trian0.viary.ui.plans.daysUntil
 import com.trian0.viary.ui.plandetail.planBaseDays
+import com.trian0.viary.ui.plans.daysUntil
 import com.trian0.viary.ui.theme.Travel
 import com.trian0.viary.ui.theme.TravelType
 import com.trian0.viary.ui.theme.White
@@ -276,37 +274,29 @@ fun PlanRow(
 @Composable
 fun PlansAdStrip(modifier: Modifier = Modifier) {
     val canRequestAds by AdsConsentManager.canRequestAds.collectAsState()
-    if (!canRequestAds) return
+    val cache = LocalBannerCache.current
+    if (!canRequestAds || cache == null) return
 
-    var loaded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val placement = (LocalViewModelStoreOwner.current as? NavBackStackEntry)?.destination?.route.orEmpty()
+    val banner = remember(cache, placement) { cache.banner(context, placement) }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (loaded) Modifier else Modifier.height(0.dp).clipToBounds())
+            .then(if (banner.loaded) Modifier else Modifier.height(0.dp).clipToBounds())
             .clip(RoundedCornerShape(14.dp))
             .background(Travel.AdStrip)
             .padding(vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
-        AndroidView(
-            factory = { context ->
-                AdView(context).apply {
-                    adUnitId = BuildConfig.BANNER_AD_UNIT_ID
-                    setAdSize(AdSize.BANNER)
-                    adListener = object : AdListener() {
-                        override fun onAdLoaded() {
-                            loaded = true
-                        }
-
-                        override fun onAdFailedToLoad(error: LoadAdError) {
-                            loaded = false
-                        }
-                    }
-                    loadAd(AdRequest.Builder().build())
-                }
-            },
-            onRelease = { it.destroy() },
-        )
+        key(banner) {
+            AndroidView(
+                factory = {
+                    banner.view.also { (it.parent as? ViewGroup)?.removeView(it) }
+                },
+            )
+        }
     }
 }
 
