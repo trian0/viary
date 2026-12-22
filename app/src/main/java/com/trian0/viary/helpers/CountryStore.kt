@@ -14,7 +14,6 @@ class CountryStore(context: Context) {
             currency = currency,
             countryCode = prefs.getString(KEY_COUNTRY_CODE, "").orEmpty(),
             symbol = prefs.getString(KEY_SYMBOL, null) ?: currency,
-            loading = false,
         )
     }
 

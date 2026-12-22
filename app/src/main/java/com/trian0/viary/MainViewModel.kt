@@ -118,7 +118,6 @@ class MainViewModel(
                     currency = currency,
                     countryCode = countryCode,
                     symbol = currencySymbolFor(currency, countryCode),
-                    loading = false
                 )
 
                 _currencyData.value = country
@@ -137,6 +136,5 @@ private fun countryFromLocale(locale: Locale = Locale.getDefault()): Country = r
         currency = currency,
         countryCode = locale.country,
         symbol = currencySymbolFor(currency, locale.country),
-        loading = false,
     )
-}.getOrDefault(Country(loading = false))
+}.getOrDefault(Country())

@@ -98,12 +98,11 @@ class MainViewModelTest {
 
         assertEquals("BRL", viewModel.country.value.currency)
         assertEquals("R$", viewModel.country.value.symbol)
-        assertFalse(viewModel.country.value.loading)
     }
 
     @Test
     fun `country - usa a ultima moeda salva`() = runTest {
-        every { countryStore.load() } returns Country(currency = "EUR", symbol = "€", loading = false)
+        every { countryStore.load() } returns Country(currency = "EUR", symbol = "€")
         viewModel = MainViewModel(repository, httpClient, introStore, countryStore, mainDispatcherRule.testDispatcher)
 
         assertEquals("EUR", viewModel.country.value.currency)

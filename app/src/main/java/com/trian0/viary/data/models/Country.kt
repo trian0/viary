@@ -5,5 +5,4 @@ data class Country(
     val countryCode: String = "US",
     val symbol: String = "$",
     val locale: String = "en-US",
-    val loading: Boolean = true,
 )
