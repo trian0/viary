@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,7 +61,6 @@ import com.trian0.viary.data.utils.CurrencyOutputTransformation
 import com.trian0.viary.data.utils.formatMoney
 import com.trian0.viary.ui.components.CapturedMomentsRow
 import com.trian0.viary.ui.components.ErrorDialog
-import com.trian0.viary.ui.components.ShimmerEffect
 import com.trian0.viary.ui.components.SuccessDialog
 import com.trian0.viary.ui.plans.components.FieldLabel
 import com.trian0.viary.ui.plans.components.PillTextField
@@ -88,11 +86,6 @@ fun CheckpointScreen(
     onNavigateBack: () -> Unit = {},
 ) {
     val country by mainViewModel.country.collectAsStateWithLifecycle()
-
-    if (country.loading) {
-        CheckpointScreenSkeleton()
-        return
-    }
 
     val uiState by viewModel.uiState.collectAsState()
 
@@ -452,46 +445,6 @@ private fun BalanceCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-@Composable
-fun CheckpointScreenSkeleton() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Travel.Background)
-            .statusBarsPadding()
-            .padding(top = 8.dp, start = 22.dp, end = 22.dp, bottom = 32.dp)
-    ) {
-        ShimmerEffect(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(160.dp)
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        ShimmerEffect(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(30.dp)
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ShimmerEffect(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(60.dp)
-            )
-            ShimmerEffect(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(60.dp)
-            )
-        }
     }
 }
 

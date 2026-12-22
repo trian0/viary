@@ -72,7 +72,7 @@ fun HomeScreen(
         modifier = Modifier.fillMaxSize(),
         viaryInProgress = uiState.viaryInProgress,
         totalViary = uiState.totalViary,
-        isLoading = uiState.isLoading || country.loading,
+        isLoading = uiState.isLoading,
         distanceTraveled = uiState.distanceTraveled,
         greaterDistance = uiState.greaterDistance,
         checkpoints = uiState.checkpoints,

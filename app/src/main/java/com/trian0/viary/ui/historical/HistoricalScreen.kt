@@ -53,7 +53,6 @@ fun HistoricalScreen(
         lastCheckpoints = uiState.lastCheckpoints,
         totalSpent = uiState.totalSpent,
         symbol = country.symbol,
-        isCountryLoading = country.loading,
         onViaryClick = onViaryClick,
         onNavigateCreate = onNavigateCreate,
     )
@@ -66,7 +65,6 @@ fun HistoricalScreenView(
     lastCheckpoints: Map<String, Checkpoint?> = emptyMap(),
     totalSpent: Map<String, Double> = emptyMap(),
     symbol: String = "",
-    isCountryLoading: Boolean = false,
     onViaryClick: (String) -> Unit = {},
     onNavigateCreate: () -> Unit = {},
 ) {
@@ -106,7 +104,6 @@ fun HistoricalScreenView(
                         destination = lastCheckpoints[viary.id]?.placeName.orEmpty(),
                         dateLabel = viary.departureTime?.let(dateFormat::format),
                         spentLabel = totalSpent[viary.id]
-                            ?.takeUnless { isCountryLoading }
                             ?.let { formatMoney(it, symbol, locale) },
                         onClick = { onViaryClick(viary.id) },
                     )

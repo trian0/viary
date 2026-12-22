@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,7 +57,6 @@ import com.trian0.viary.R
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.ui.components.ErrorDialog
 import com.trian0.viary.ui.components.RequestLocationPermission
-import com.trian0.viary.ui.components.ShimmerEffect
 import com.trian0.viary.ui.components.SuccessDialog
 import com.trian0.viary.ui.plans.components.FieldLabel
 import com.trian0.viary.ui.plans.components.PillTextField
@@ -85,11 +83,6 @@ fun CreateScreen(
     onNavigateBack: () -> Unit = {},
 ) {
     val country by mainViewModel.country.collectAsStateWithLifecycle()
-
-    if (country.loading) {
-        CreateScreenSkeleton()
-        return
-    }
 
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -338,21 +331,6 @@ private fun CreateHeader(onClose: () -> Unit) {
             )
         }
         Spacer(Modifier.width(46.dp))
-    }
-}
-
-@Composable
-fun CreateScreenSkeleton() {
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = ScreenPadding, vertical = 8.dp)) {
-        ShimmerEffect(modifier = Modifier.size(46.dp))
-        Spacer(Modifier.height(18.dp))
-        ShimmerEffect(modifier = Modifier.fillMaxWidth().height(150.dp))
-        repeat(3) {
-            Spacer(Modifier.height(18.dp))
-            ShimmerEffect(modifier = Modifier.fillMaxWidth().height(54.dp))
-        }
-        Spacer(Modifier.height(18.dp))
-        ShimmerEffect(modifier = Modifier.fillMaxWidth().height(42.dp))
     }
 }
 
