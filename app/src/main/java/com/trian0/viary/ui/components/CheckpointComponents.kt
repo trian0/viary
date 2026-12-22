@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -135,15 +137,12 @@ fun CapturedMomentsRow(
     }
 }
 
-@Composable
-fun CheckpointTimeline(
-    checkpoints: List<Checkpoint>,
-    symbol: String,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
+fun LazyListScope.checkpointTimeline(checkpoints: List<Checkpoint>, symbol: String) {
+    item(contentType = "timeline_header") {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 32.dp, bottom = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
@@ -158,52 +157,50 @@ fun CheckpointTimeline(
                 color = Travel.Muted
             )
         }
+    }
 
-        Spacer(modifier = Modifier.height(14.dp))
-
-        checkpoints.forEachIndexed { index, checkpoint ->
-            val isFirst = index == 0
-            val isLast = index == checkpoints.lastIndex
-            Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                Column(
-                    modifier = Modifier.width(16.dp).fillMaxHeight(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (isFirst) {
-                        Spacer(modifier = Modifier.height(25.dp))
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .width(2.dp)
-                                .height(25.dp)
-                                .background(Travel.Handle)
-                        )
-                    }
+    itemsIndexed(checkpoints, key = { _, checkpoint -> checkpoint.id }, contentType = { _, _ -> "checkpoint" }) { index, checkpoint ->
+        val isFirst = index == 0
+        val isLast = index == checkpoints.lastIndex
+        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            Column(
+                modifier = Modifier.width(16.dp).fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (isFirst) {
+                    Spacer(modifier = Modifier.height(25.dp))
+                } else {
                     Box(
                         modifier = Modifier
-                            .size(14.dp)
-                            .clip(CircleShape)
-                            .background(if (isLast) Travel.Accent else Travel.Surface)
-                            .border(2.5.dp, Travel.Accent, CircleShape)
+                            .width(2.dp)
+                            .height(25.dp)
+                            .background(Travel.Handle)
                     )
-                    if (!isLast) {
-                        Box(
-                            modifier = Modifier
-                                .width(2.dp)
-                                .weight(1f)
-                                .background(Travel.Handle)
-                        )
-                    }
                 }
-
-                CheckpointItem(
-                    checkpoint = checkpoint,
-                    symbol = symbol,
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 12.dp, bottom = 10.dp)
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(if (isLast) Travel.Accent else Travel.Surface)
+                        .border(2.5.dp, Travel.Accent, CircleShape)
                 )
+                if (!isLast) {
+                    Box(
+                        modifier = Modifier
+                            .width(2.dp)
+                            .weight(1f)
+                            .background(Travel.Handle)
+                    )
+                }
             }
+
+            CheckpointItem(
+                checkpoint = checkpoint,
+                symbol = symbol,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 12.dp, bottom = 10.dp)
+            )
         }
     }
 }

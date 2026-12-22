@@ -1,11 +1,11 @@
 package com.trian0.viary.ui.home
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,6 +13,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,7 +29,7 @@ import com.trian0.viary.R
 import com.trian0.viary.data.models.Checkpoint
 import com.trian0.viary.data.models.Viary
 import com.trian0.viary.data.utils.elapsedTime
-import com.trian0.viary.ui.components.CheckpointTimeline
+import com.trian0.viary.ui.components.checkpointTimeline
 import com.trian0.viary.ui.components.ErrorDialog
 import com.trian0.viary.ui.plans.components.DashedActionButton
 import com.trian0.viary.ui.plans.components.PlansAdStrip
@@ -109,37 +113,44 @@ fun HomeScreenView(
     onNavigateViaryDetails: (String) -> Unit = {},
     bottomContent: @Composable () -> Unit = {},
 ) {
-    Column(
+    LazyColumn(
         modifier = modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 16.dp)
+            .testTag("home_list"),
+        contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 16.dp),
     ) {
         if (isLoading) {
-            HomeScreenSkeleton()
+            item(contentType = "skeleton") { HomeScreenSkeleton() }
         } else if (viaryInProgress != null) {
-            InProgressViary(
-                viaryName = viaryInProgress.name,
-                viaryDepartureTime = viaryInProgress.departureTime,
-                distanceTraveled = distanceTraveled,
-                checkpoints = checkpoints,
-                symbol = symbol,
-                onFinishViary = onFinishViary,
-                onNavigateCheckpoint = onNavigateCheckpoint,
-            )
+            item(contentType = "in_progress") {
+                Column {
+                    InProgressViary(
+                        viaryName = viaryInProgress.name,
+                        viaryDepartureTime = viaryInProgress.departureTime,
+                        distanceTraveled = distanceTraveled,
+                        onFinishViary = onFinishViary,
+                        onNavigateCheckpoint = onNavigateCheckpoint,
+                    )
+                }
+            }
+            if (checkpoints.isNotEmpty()) checkpointTimeline(checkpoints, symbol)
         } else {
-            HomeOverview(
-                totalViary = totalViary,
-                greaterDistance = greaterDistance,
-                lastCompletedViary = lastCompletedViary,
-                lastCompletedCheckpoint = lastCompletedCheckpoint,
-                onNavigateCreate = onNavigateCreate,
-                onNavigateHistorical = onNavigateHistorical,
-                onNavigateViaryDetails = onNavigateViaryDetails,
-            )
+            item(contentType = "overview") {
+                Column {
+                    HomeOverview(
+                        totalViary = totalViary,
+                        greaterDistance = greaterDistance,
+                        lastCompletedViary = lastCompletedViary,
+                        lastCompletedCheckpoint = lastCompletedCheckpoint,
+                        onNavigateCreate = onNavigateCreate,
+                        onNavigateHistorical = onNavigateHistorical,
+                        onNavigateViaryDetails = onNavigateViaryDetails,
+                    )
+                }
+            }
         }
 
-        bottomContent()
+        item(contentType = "bottom") { bottomContent() }
     }
 }
 
@@ -201,19 +212,7 @@ fun InProgressViary(
     distanceTraveled: Float? = 0f,
     onFinishViary: () -> Unit = {},
     onNavigateCheckpoint: () -> Unit = {},
-    checkpoints: List<Checkpoint> = emptyList(),
-    symbol: String = "",
 ) {
-    val departure = remember(viaryDepartureTime) { viaryDepartureTime ?: Date() }
-    var elapsed by remember(departure) { mutableStateOf(departure.elapsedTime()) }
-
-    LaunchedEffect(departure) {
-        while (true) {
-            elapsed = departure.elapsedTime()
-            delay(1000L.milliseconds)
-        }
-    }
-
     HomeHeader()
 
     Text(
@@ -231,8 +230,8 @@ fun InProgressViary(
         overflow = TextOverflow.Ellipsis,
     )
 
-    InProgressStatsRow(
-        elapsed = elapsed,
+    LiveStatsRow(
+        departureTime = viaryDepartureTime,
         distanceTraveled = distanceTraveled,
         modifier = Modifier.padding(top = 16.dp),
     )
@@ -248,14 +247,24 @@ fun InProgressViary(
         onClick = onFinishViary,
         modifier = Modifier.padding(top = 12.dp),
     )
+}
 
-    if (checkpoints.isNotEmpty()) {
-        CheckpointTimeline(
-            checkpoints = checkpoints,
-            symbol = symbol,
-            modifier = Modifier.padding(top = 32.dp)
-        )
+@Composable
+private fun LiveStatsRow(departureTime: Date?, distanceTraveled: Float?, modifier: Modifier = Modifier) {
+    val departure = remember(departureTime) { departureTime ?: Date() }
+    var elapsed by remember(departure) { mutableStateOf(departure.elapsedTime()) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(departure, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                elapsed = departure.elapsedTime()
+                delay(1000L.milliseconds)
+            }
+        }
     }
+
+    InProgressStatsRow(elapsed = elapsed, distanceTraveled = distanceTraveled, modifier = modifier)
 }
 
 @Preview(showBackground = true, locale = "pt")
